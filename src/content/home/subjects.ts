@@ -1,3 +1,4 @@
+import { SUBJECT_NAMES } from "@/constants/subjects";
 import type { SubjectsContent } from "@/types/content";
 
 /** The four subjects. */
@@ -8,10 +9,7 @@ export const SUBJECTS: SubjectsContent = {
   },
   subjects: [
     {
-      name: {
-        te: "స్టాక్ మార్కెట్లు",
-        en: "Stock markets",
-      },
+      name: SUBJECT_NAMES["stock-markets"],
       summary: {
         te: "ఇన్వెస్టింగ్, ట్రేడింగ్‌పై మొదటి మెట్టు నుంచి అవగాహన. ఏది కొనాలో చెప్పము. ఎలా ఆలోచించాలో నేర్పుతాం.",
         en: "Investing and trading, explained from the first step. We won't tell you what to buy. We teach you how to think.",
@@ -40,10 +38,7 @@ export const SUBJECTS: SubjectsContent = {
       ],
     },
     {
-      name: {
-        te: "పర్సనల్ ఫైనాన్స్",
-        en: "Personal finance",
-      },
+      name: SUBJECT_NAMES["personal-finance"],
       summary: {
         te: "సంపాదించిన ప్రతి రూపాయికి ఒక పని అప్పగించడం నేర్చుకోండి.",
         en: "Learn to give every rupee you earn a job.",
@@ -68,10 +63,7 @@ export const SUBJECTS: SubjectsContent = {
       ],
     },
     {
-      name: {
-        te: "రియల్ ఎస్టేట్",
-        en: "Real estate",
-      },
+      name: SUBJECT_NAMES["real-estate"],
       summary: {
         te: "అవకాశాన్ని గుర్తించడం ఒక నైపుణ్యం. కొన్నదాన్ని కాపాడుకోవడం మరో నైపుణ్యం.",
         en: "Spotting an opportunity is one skill. Protecting what you bought is another.",
@@ -96,10 +88,7 @@ export const SUBJECTS: SubjectsContent = {
       ],
     },
     {
-      name: {
-        te: "కెరీర్స్",
-        en: "Careers",
-      },
+      name: SUBJECT_NAMES.careers,
       summary: {
         te: "ఆదాయం పెరగాలంటే ముందు నైపుణ్యం పెరగాలి.",
         en: "Income grows after skills do.",

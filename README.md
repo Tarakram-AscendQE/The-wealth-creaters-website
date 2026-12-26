@@ -54,7 +54,7 @@ All settings are in one plain file, `public/assets/config.js`. Change it, commit
 | `links.youtube`, `links.whatsapp`     | Every Subscribe and WhatsApp button on every page uses these. While empty, a button shows a short "link not added yet" notice.                                                                                                                                                                           |
 | `contact.phone`, `.email`, `.address` | Shown in the footer. Empty values are left out.                                                                                                                                                                                                                                                          |
 | `formEndpoint`                        | Where the event-interest form sends its data (section 5).                                                                                                                                                                                                                                                |
-| `launch.at`                           | The launch moment, India time. **It is set to midnight at the start of Sunday 27 December 2026. Change the hour and minute to the real launch time.**                                                                                                                                                    |
+| `launch.at`                           | The launch moment, India time. **It is set to 1:00 pm on Sunday 27 December 2026.** The time runs from `00:00` to `23:59`, so 1:00 pm is `13:00`.                                                                                                                                                        |
 | `launch.gate`                         | `true`: before `launch.at`, visitors see a countdown instead of the site. `false`: no countdown.                                                                                                                                                                                                         |
 | `launch.style`                        | Opening of the launch film: `"lamp"`, `"bell"`, or `"sunrise"`.                                                                                                                                                                                                                                          |
 | `launch.sound`                        | Soft chimes when a person taps to start the film.                                                                                                                                                                                                                                                        |
@@ -97,7 +97,7 @@ Essays are written in Telugu. Each page also carries an English translation; the
 **To publish an essay**
 
 1. Open `/blog/compose.html` on the site.
-2. Paste the Telugu title and essay, and the English title and translation. Leave a blank line between paragraphs. Start a line with `##` for a sub-heading and with `>` for a pull-quote.
+2. Paste the Telugu title and essay, and the English title and translation, and choose the subject. Leave a blank line between paragraphs. Start a line with `##` for a sub-heading and with `>` for a pull-quote.
 3. Press **Create the files** and download the essay page, for example `gold-and-chits.html`.
 4. In a copy of this repository, add the essay, then commit and push to `main`:
 
@@ -108,6 +108,8 @@ Essays are written in Telugu. Each page also carries an English translation; the
 The deploy writes the essay's page, adds it to the Essays page and to `sitemap.xml`, and shows the three newest essays on the home page. Adding an essay with the same page name replaces it, which is how a translation is added later.
 
 The composer also makes an updated `posts.js` and says to upload both files into the `blog` folder. That is for hosts that only serve files; on GoDaddy, use step 4 instead.
+
+**The subject filter.** The Essays page has a button for each subject that has at least one essay: stock markets, personal finance, real estate, careers. A button appears by itself with the first essay on that subject. Each choice has its own address, for example `/blog/?subject=real-estate`. To move an essay to another subject, change `"subject"` in its `.json` file; the names are in `src/constants/subjects.ts`.
 
 **To remove an essay:** delete its `.json` file from `src/content/essays/`, commit, and push.
 
