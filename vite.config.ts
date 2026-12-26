@@ -1,0 +1,41 @@
+/// <reference types="vitest/config" />
+import { fileURLToPath, URL } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import { pagePlugin } from "./scripts/lib/pagePlugin.ts";
+
+const alias = { "@": fileURLToPath(new URL("./src", import.meta.url)) };
+
+export default defineConfig(({ isSsrBuild }) => ({
+  plugins: [react(), tailwindcss(), pagePlugin(alias)],
+  resolve: { alias },
+  define: { "import.meta.env.BUILD_YEAR": new Date().getFullYear() },
+  build: {
+    target: "es2022",
+    sourcemap: false,
+    ...(isSsrBuild
+      ? {
+          copyPublicDir: false,
+          // The page writer is loaded on demand in the browser only; here it is always needed.
+          rolldownOptions: { checks: { ineffectiveDynamicImport: false } },
+        }
+      : {
+          rolldownOptions: {
+            output: {
+              // Fixed names: essay pages made by the composer point at these files, and must keep working
+              // after the site is rebuilt.
+              entryFileNames: "assets/app.js",
+              chunkFileNames: "assets/[name]-[hash].js",
+              assetFileNames: (asset) =>
+                asset.names.some((name) => name.endsWith(".css")) ? "assets/app.css" : "assets/[name]-[hash][extname]",
+            },
+          },
+        }),
+  },
+  server: { port: 5173 },
+  test: {
+    include: ["tests/**/*.test.{ts,tsx}"],
+    environment: "node",
+  },
+}));

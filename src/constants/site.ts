@@ -1,0 +1,16 @@
+export const SITE_NAME = "The Wealth Creaters";
+/** As written in the logo. */
+export const SITE_NAME_CAPS = "THE WEALTH CREATERS";
+export const SITE_NAME_TE = "ది వెల్త్ క్రియేటర్స్";
+export const SITE_SHORT_NAME = "TWC";
+export const SITE_DOMAIN = "wealthcreaters.com";
+export const DEFAULT_SITE_URL = `https://${SITE_DOMAIN}`;
+
+export const SEBI_URL = "https://www.sebi.gov.in/";
+export const SEBI_LABEL = "sebi.gov.in";
+
+/** Files in public/ that keep their names, so they can be replaced on the host. */
+export const PUBLIC_FILES = {
+  heroImage: "/assets/hero-elephant.jpg",
+  ogImage: "/assets/og-image.jpg",
+} as const;
