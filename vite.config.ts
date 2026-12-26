@@ -23,12 +23,14 @@ export default defineConfig(({ isSsrBuild }) => ({
       : {
           rolldownOptions: {
             output: {
-              // Fixed names: essay pages made by the composer point at these files, and must keep working
-              // after the site is rebuilt.
-              entryFileNames: "assets/app.js",
+              // Names that change with the content, so that no browser keeps using an old file. scripts/prerender.ts
+              // adds app.js and app.css, whose names stay the same.
+              entryFileNames: "assets/app-[hash].js",
               chunkFileNames: "assets/[name]-[hash].js",
               assetFileNames: (asset) =>
-                asset.names.some((name) => name.endsWith(".css")) ? "assets/app.css" : "assets/[name]-[hash][extname]",
+                asset.names.some((name) => name.endsWith(".css"))
+                  ? "assets/app-[hash][extname]"
+                  : "assets/[name]-[hash][extname]",
             },
           },
         }),
