@@ -38,7 +38,7 @@ npm ci --omit=dev && npm run build && npm start
 
 ### Any other host
 
-A host that runs Node.js works the same way. For a host that only serves files, run `npm ci` and `npm run build`, then upload the **contents** of `dist/site/` to the web root. Set it to answer unknown addresses with `/404.html`, and to send `Cache-Control: no-cache` for `.html` files, `config.js`, `posts.js`, `app.js`, and `app.css`, whose names never change.
+A host that runs Node.js works the same way. For a host that only serves files, run `npm ci` and `npm run build`, then upload the **contents** of `dist/site/` to the web root. Set it to answer unknown addresses with `/404.html`, and to send `Cache-Control: no-cache` for `.html` files, `config.js`, `posts.js`, `app.js`, and `app.css`, whose names never change. If the host keeps `.js` and `.css` files longer than that, visitors still get the current ones: every page loads them at an address that changes when the file does. That address is made by the build, so on such a host a settings change needs a build and a deploy, not just a new `config.js`.
 
 ### What visitors' browsers load
 
@@ -185,7 +185,7 @@ npm run check        # formatting, lint, types, unit tests, build
 
 - **Every page is written as HTML at build time**, then React takes over in the browser. The first render must match that HTML, so read anything only the browser knows (settings, date, storage) through `useClientValue`.
 - **Both languages are in the page**, and CSS shows one of them. Use `<Bilingual>` for text, and `useLanguage()` only where a single string is needed, such as a label.
-- **`app.js` and `app.css` keep their names on purpose.** Essay pages made by the composer point to them and must survive a rebuild.
+- **The app's script and style are named after their content,** for example `app-DuXHs4c2.js`, so that a returning visitor never runs an old one. `app.js` and `app.css` are also written, with names that never change: essay pages made by the composer point to them and must survive a rebuild.
 - **To add a page:** add its address in `src/constants/routes.ts`, its component in `src/routes/AppRoutes.tsx`, its title and description in `src/routes/pageMeta.ts`, and its entry in `STATIC_PAGES` in `src/services/pageWriter.tsx`.
 
 ## 8. Differences from the original site
