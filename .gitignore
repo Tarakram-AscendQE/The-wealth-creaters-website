@@ -3,5 +3,4 @@ dist
 *.tsbuildinfo
 .env
 .env.*
-visual-report
 .DS_Store

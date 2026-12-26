@@ -161,9 +161,8 @@ npm run check        # formatting, lint, types, unit tests, build
 | `src/utils/`, `src/constants/`, `src/types/`, `src/config/` | Small pure functions, fixed values, types, and the reading of `config.js`                                 |
 | `src/boot/startup.ts`                                       | A short script placed in the page head. It sets the language and the countdown before anything is painted |
 | `src/styles/index.css`                                      | Tailwind theme (colors, fonts, breakpoints), base styles, and film animations                             |
-| `scripts/`                                                  | Prerendering, `essay:add`, and the comparisons with the original site                                     |
+| `scripts/`                                                  | Prerendering and `essay:add`                                                                              |
 | `tests/`                                                    | Unit tests                                                                                                |
-| `initial-app/`                                              | The original HTML/CSS/JavaScript site, unchanged, for reference. Nothing in the new site uses it          |
 
 **Changing the words.** Edit the files in `src/content/` (home page: one file per section in `src/content/home/`), always both languages, then rebuild.
 
@@ -174,18 +173,9 @@ npm run check        # formatting, lint, types, unit tests, build
 - **`app.js` and `app.css` keep their names on purpose.** Essay pages made by the composer point to them and must survive a rebuild.
 - **To add a page:** add its address in `src/constants/routes.ts`, its component in `src/routes/AppRoutes.tsx`, its title and description in `src/routes/pageMeta.ts`, and its entry in `STATIC_PAGES` in `src/services/pageWriter.tsx`.
 
-## 8. Comparing with the original
+## 8. Differences from the original site
 
-Two scripts open the original site and the built site in Chrome and compare them. They need Google Chrome (or `CHROME_PATH`) and the `initial-app/` folder.
-
-```bash
-npm run test:visual          # pixel by pixel: pages, languages, screen sizes, film scenes
-npm run test:interactions    # the same clicks, keys, and form entries on both sites
-```
-
-Add words to run only some checks, for example `npm run test:visual -- home-te`. Differences are saved in `visual-report/`. Once the design or the words change on purpose, these comparisons will report it; at that point delete both scripts, `scripts/lib/harness.ts`, and `initial-app/`.
-
-**Intended differences from the original**
+This site replaced a hand-written HTML, CSS, and JavaScript site. It keeps the same design, words, addresses, and behavior, except:
 
 - On the countdown and the film, the language switch marks the language in use. The original always marked Telugu.
 - There is a "page not found" page and a message if a page fails to load.

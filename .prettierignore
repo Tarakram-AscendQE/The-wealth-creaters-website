@@ -1,7 +1,5 @@
-initial-app
 dist
 node_modules
 public
-visual-report
 src/content/essays/*.json
 package-lock.json
