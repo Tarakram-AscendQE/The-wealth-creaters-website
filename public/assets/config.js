@@ -30,7 +30,7 @@ window.TWC = {
 
   // Launch settings
   launch: {
-    at: "2026-12-27T00:00:00+05:30", // the launch moment, India time. Set the real hour and minute.
+    at: "2026-12-27T13:00:00+05:30", // the launch moment, India time: 1:00 pm. Hours run from 00 to 23.
     gate: true,                      // true = before "at", visitors see a countdown instead of the site
     style: "lamp",                   // opening of the launch film: "lamp" | "bell" | "sunrise"
     sound: true,                     // soft chimes when someone taps to start the film
