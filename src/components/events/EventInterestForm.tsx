@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Bilingual } from "@/components/common/Bilingual";
 import { buttonStyles } from "@/components/common/buttonStyles";
-import { EVENTS } from "@/content/home/events";
+import { EVENTS } from "@/content/events/events";
 import { useEventInterestForm } from "@/hooks/useEventInterestForm";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { Localized } from "@/types/content";
@@ -35,9 +35,9 @@ export function EventInterestForm() {
       onSubmit={onSubmit}
       className="grid gap-4 rounded-[6px] border border-rule bg-indigo p-[clamp(22px,3.2vw,34px)]"
     >
-      <h3 className="text-[1.35rem]">
+      <h2 className="text-[1.35rem]">
         <Bilingual text={COPY.title} />
-      </h3>
+      </h2>
       <Field id="name" label={COPY.name.label} error={invalid.has("name") ? COPY.name.error : null}>
         <input {...required("name")} autoComplete="name" />
       </Field>

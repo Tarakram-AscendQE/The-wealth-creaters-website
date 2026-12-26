@@ -1,19 +1,27 @@
-/** Copy of the header, footer, and preview ribbon. */
-import { SECTIONS, type SectionId } from "@/constants/routes";
+/** Copy of the header, menu, footer, and preview ribbon. */
+import { ROUTES } from "@/constants/routes";
 import type { Localized } from "@/types/content";
 
-export const ESSAYS_LABEL: Localized = { te: "వ్యాసాలు", en: "Essays" };
-export const EVENTS_LABEL: Localized = { te: "ఈవెంట్లు", en: "Events" };
+export const PAGE_NAMES = {
+  start: { te: "ఎక్కడ మొదలుపెట్టాలి", en: "Start here" },
+  subjects: { te: "రంగాలు", en: "Subjects" },
+  shows: { te: "కార్యక్రమాలు", en: "Shows" },
+  essays: { te: "వ్యాసాలు", en: "Essays" },
+  pledge: { te: "మా మాట", en: "Our word" },
+  events: { te: "ఈవెంట్లు", en: "Events" },
+} as const satisfies Record<string, Localized>;
 
-/** Header menu. An entry without a section leads to the essays page. */
-export const NAVIGATION: readonly { readonly label: Localized; readonly section?: SectionId }[] = [
-  { label: { te: "ఎక్కడ మొదలుపెట్టాలి", en: "Start here" }, section: SECTIONS.start },
-  { label: { te: "రంగాలు", en: "Subjects" }, section: SECTIONS.subjects },
-  { label: { te: "కార్యక్రమాలు", en: "Shows" }, section: SECTIONS.shows },
-  { label: ESSAYS_LABEL },
-  { label: { te: "మా మాట", en: "Our word" }, section: SECTIONS.pledge },
-  { label: EVENTS_LABEL, section: SECTIONS.events },
+/** The menu: in the header, and behind the Menu button on phones and tablets. */
+export const NAVIGATION: readonly { readonly label: Localized; readonly href: string }[] = [
+  { label: PAGE_NAMES.start, href: ROUTES.start },
+  { label: PAGE_NAMES.subjects, href: ROUTES.subjects },
+  { label: PAGE_NAMES.shows, href: ROUTES.shows },
+  { label: PAGE_NAMES.essays, href: ROUTES.essays },
+  { label: PAGE_NAMES.pledge, href: ROUTES.pledge },
+  { label: PAGE_NAMES.events, href: ROUTES.events },
 ];
+
+export const MENU_LABEL: Localized = { te: "మెనూ", en: "Menu" };
 
 export const HEADER_SUBSCRIBE: Localized = { te: "సబ్‌స్క్రైబ్ చేయండి", en: "Subscribe" };
 

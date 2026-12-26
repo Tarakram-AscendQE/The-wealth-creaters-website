@@ -19,6 +19,7 @@ GoDaddy takes the code from this GitHub repository. On every deploy it installs 
 2. If it asks, enter the build command `npm run build`, the start command `npm start`, and Node.js 22.22 or newer. No environment variables are needed.
 3. Deploy, and open the address GoDaddy gives the app. Check that each of these loads:
    - `/` (home; before the launch moment it shows the countdown)
+   - `/start-here/`, `/subjects/`, `/shows/`, `/our-word/`, `/events/` (the pages in the menu)
    - `/blog/` (essays)
    - `/blog/compose.html` (composer)
    - `/#stage` (launch-event mode, section 3)
@@ -140,9 +141,10 @@ Turning preview off hides every "Sample" tag, so whatever is still a sample will
 - [ ] `links.youtube` and `links.whatsapp` are filled in and open the right channels.
 - [ ] `contact` details are filled in.
 - [ ] `launch.at` is the real launch time; `launch.style` is chosen.
-- [ ] Show titles and the weekly schedule (`src/content/home/shows.ts`) are confirmed or edited. They are working titles.
-- [ ] The city list (`src/content/home/events.ts`) is confirmed or edited.
-- [ ] The eight promises in "Our word" (`src/content/home/pledge.ts`) are approved by the founders.
+- [ ] Show titles and the weekly schedule (`src/content/shows/shows.ts`) are confirmed or edited. They are working titles. The example questions under each show, in the same file, fit the show.
+- [ ] The city list (`src/content/events/events.ts`) is confirmed or edited.
+- [ ] The eight promises in "Our word" (`src/content/pledge/pledge.ts`) are approved by the founders, including the line under each one on how a visitor can check it.
+- [ ] The text written for the separate pages is approved: `src/content/start/`, `subjects/`, `shows/`, `pledge/`, `events/`, and `pageLinks.ts`. It explains the topics the site already named (RERA, insurance, loans and others); have someone who knows each subject read it.
 - [ ] Promise 8 and the "How do you make money?" answer say TWC will publish its sources of income on the site before the first show. Either add that information, or edit both.
 - [ ] Two claims are true: "every show is free on YouTube" and "no money taken for jobs".
 - [ ] The sample essay is approved or removed.
@@ -164,34 +166,36 @@ npm start            # serve the built site as GoDaddy does, at http://localhost
 npm run check        # formatting, lint, types, unit tests, build
 ```
 
-| Folder                                                      | What is in it                                                                                             |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `public/`                                                   | Files copied as they are: `assets/config.js`, pictures, `robots.txt`                                      |
-| `src/pages/`, `src/layouts/`, `src/routes/`                 | One component per page, the shared frame around them, and addresses with their titles and descriptions    |
-| `src/components/`                                           | `common`, `layout`, `icons`, and one folder per area: `home`, `essays`, `composer`, `launch`              |
-| `src/content/`                                              | **All the words**, apart from the code. Each text is a pair: `{ te: "…", en: "…" }`                       |
-| `src/hooks/`                                                | State and browser behavior used by components                                                             |
-| `src/services/`                                             | Logic without React: launch film, essays, composer output, form, language, storage                        |
-| `src/utils/`, `src/constants/`, `src/types/`, `src/config/` | Small pure functions, fixed values, types, and the reading of `config.js`                                 |
-| `src/boot/startup.ts`                                       | A short script placed in the page head. It sets the language and the countdown before anything is painted |
-| `src/styles/index.css`                                      | Tailwind theme (colors, fonts, breakpoints), base styles, and film animations                             |
-| `server.js`, `server/`                                      | The Node.js server used on GoDaddy                                                                        |
-| `scripts/`                                                  | Prerendering and `essay:add`                                                                              |
-| `tests/`                                                    | Unit tests                                                                                                |
+| Folder                                                      | What is in it                                                                                                                                          |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `public/`                                                   | Files copied as they are: `assets/config.js`, pictures, `robots.txt`                                                                                   |
+| `src/pages/`, `src/layouts/`, `src/routes/`                 | One component per page, the shared frame around them, and addresses with their titles and descriptions                                                 |
+| `src/components/`                                           | `common`, `layout`, `icons`, and one folder per page or area: `home`, `start`, `subjects`, `shows`, `essays`, `pledge`, `events`, `composer`, `launch` |
+| `src/content/`                                              | **All the words**, apart from the code. Each text is a pair: `{ te: "…", en: "…" }`                                                                    |
+| `src/hooks/`                                                | State and browser behavior used by components                                                                                                          |
+| `src/services/`                                             | Logic without React: launch film, essays, composer output, form, language, storage                                                                     |
+| `src/utils/`, `src/constants/`, `src/types/`, `src/config/` | Small pure functions, fixed values, types, and the reading of `config.js`                                                                              |
+| `src/boot/startup.ts`                                       | A short script placed in the page head. It sets the language and the countdown before anything is painted                                              |
+| `src/styles/index.css`                                      | Tailwind theme (colors, fonts, breakpoints), base styles, and film animations                                                                          |
+| `server.js`, `server/`                                      | The Node.js server used on GoDaddy                                                                                                                     |
+| `scripts/`                                                  | Prerendering and `essay:add`                                                                                                                           |
+| `tests/`                                                    | Unit tests                                                                                                                                             |
 
-**Changing the words.** Edit the files in `src/content/` (home page: one file per section in `src/content/home/`), always both languages.
+**Changing the words.** Edit the files in `src/content/`, always both languages. There is a folder for each page, with one file per section. The menu's labels are in `site.ts`; the links from page to page are in `pageLinks.ts`.
 
 **Things to know before changing the code**
 
 - **Every page is written as HTML at build time**, then React takes over in the browser. The first render must match that HTML, so read anything only the browser knows (settings, date, storage) through `useClientValue`.
 - **Both languages are in the page**, and CSS shows one of them. Use `<Bilingual>` for text, and `useLanguage()` only where a single string is needed, such as a label.
 - **The app's script and style are named after their content,** for example `app-DuXHs4c2.js`, so that a returning visitor never runs an old one. `app.js` and `app.css` are also written, with names that never change: essay pages made by the composer point to them and must survive a rebuild.
-- **To add a page:** add its address in `src/constants/routes.ts`, its component in `src/routes/AppRoutes.tsx`, its title and description in `src/routes/pageMeta.ts`, and its entry in `STATIC_PAGES` in `src/services/pageWriter.tsx`.
+- **To add a page:** add its address to `ROUTES` in `src/constants/routes.ts` (and to `SECTION_PAGES` there, if the countdown and launch film should cover it as they cover the home page), its component in `src/routes/AppRoutes.tsx`, and its title and description to `PUBLIC_PAGES` in `src/routes/pageMeta.ts`, which also puts it in the sitemap. For the menu, add it to `NAVIGATION` in `src/content/site.ts`.
+- **Old links keep working.** The start, subjects, shows, promises, scam check, calculator, and events sections used to be on the home page. `MOVED_SECTIONS` in `src/constants/routes.ts` sends their old addresses, such as `/#scam-check`, to the right page.
 
 ## 8. Differences from the original site
 
 This site replaced a hand-written HTML, CSS, and JavaScript site. It keeps the same design, words, addresses, and behavior, except:
 
+- Each option in the menu has a page of its own, with more on it. The original showed them all as sections of the home page. On phones and tablets a Menu button in the bottom bar opens the same menu.
 - On the countdown and the film, the language switch marks the language in use. The original always marked Telugu.
 - There is a "page not found" page and a message if a page fails to load.
 - Essay pages name their own address as the canonical one for search engines.

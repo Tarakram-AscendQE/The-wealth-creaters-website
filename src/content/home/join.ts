@@ -1,7 +1,7 @@
-import type { TextSectionContent } from "@/types/content";
+import type { TitledText } from "@/types/content";
 
 /** The closing invitation to subscribe. */
-export const JOIN: TextSectionContent = {
+export const JOIN: TitledText = {
   title: {
     te: "మొదటి ఎపిసోడ్ నుంచే మాతో ఉండండి.",
     en: "Be with us from the first episode.",

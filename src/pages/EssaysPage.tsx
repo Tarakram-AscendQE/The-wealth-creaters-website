@@ -3,7 +3,7 @@ import { PageHeading } from "@/components/common/PageHeading";
 import { EssayFilter } from "@/components/essays/EssayFilter";
 import { EssayList } from "@/components/essays/EssayList";
 import { ESSAYS_NEED_SCRIPT, ESSAYS_PAGE_INTRO } from "@/content/essayPages";
-import { ESSAYS_LABEL } from "@/content/site";
+import { PAGE_NAMES } from "@/content/site";
 import { useDocumentHead } from "@/hooks/useDocumentHead";
 import { useEssayFilter } from "@/hooks/useEssayFilter";
 import { usePublishedEssays } from "@/hooks/usePublishedEssays";
@@ -14,7 +14,7 @@ export default function EssaysPage() {
   const { subjects, selected, shown, choose } = useEssayFilter(usePublishedEssays());
   return (
     <>
-      <PageHeading title={ESSAYS_LABEL} intro={ESSAYS_PAGE_INTRO} />
+      <PageHeading title={PAGE_NAMES.essays} intro={ESSAYS_PAGE_INTRO} />
       <Container className="pb-band">
         {/* With one subject there is nothing to choose between. */}
         {subjects.length > 1 ? (

@@ -1,8 +1,6 @@
-import { Bilingual, BilingualParagraph } from "@/components/common/Bilingual";
+import { Bilingual } from "@/components/common/Bilingual";
 import { SampleTag } from "@/components/common/SampleTag";
-import { Section, SectionHeader } from "@/components/common/Section";
-import { SECTIONS } from "@/constants/routes";
-import { SHOWS } from "@/content/home/shows";
+import { SHOWS } from "@/content/shows/shows";
 import { useClientValue } from "@/hooks/useClientValue";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { ScheduledShow } from "@/types/content";
@@ -10,25 +8,15 @@ import { cn } from "@/utils/cn";
 
 const currentWeekday = () => new Date().getDay();
 
-export function ShowsSection() {
+/** The week's shows, one row a day. */
+export function WeeklyGuide() {
   const weekday = useClientValue<number | null>(currentWeekday, null);
   return (
-    <Section id={SECTIONS.shows}>
-      <SectionHeader title={SHOWS.title} />
-      <div className="mt-9 mb-14 grid grid-cols-4 gap-7 upto-860:grid-cols-2 upto-430:grid-cols-1">
-        {SHOWS.formats.map(({ name, summary }) => (
-          <div key={name.en}>
-            <h3 className="border-t-2 border-gold pt-3.5 text-[1.3rem]">
-              <Bilingual text={name} />
-            </h3>
-            <BilingualParagraph text={summary} className="mt-2 text-[0.98rem] text-mist" />
-          </div>
-        ))}
-      </div>
-      <div className="mb-3.5 flex flex-wrap items-baseline gap-x-[18px] gap-y-3">
-        <h3 className="text-[1.4rem]">
+    <>
+      <div className="mt-14 mb-3.5 flex flex-wrap items-baseline gap-x-[18px] gap-y-3">
+        <h2 className="text-[clamp(1.4rem,2.6vw,2rem)]">
           <Bilingual text={SHOWS.guideTitle} />
-        </h3>
+        </h2>
         <SampleTag text={SHOWS.sampleNote} />
       </div>
       <div className="border-t border-rule">
@@ -36,7 +24,7 @@ export function ShowsSection() {
           <GuideRow key={show.weekday} show={show} today={show.weekday === weekday} />
         ))}
       </div>
-    </Section>
+    </>
   );
 }
 

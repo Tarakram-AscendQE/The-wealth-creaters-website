@@ -7,7 +7,7 @@ import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router";
 import App from "@/App";
 import { ROUTES } from "@/constants/routes";
-import { COMPOSER_META, ESSAYS_META, essayMeta, HOME_META, NOT_FOUND_META } from "@/routes/pageMeta";
+import { COMPOSER_META, essayMeta, NOT_FOUND_META, PUBLIC_PAGES } from "@/routes/pageMeta";
 import type { Essay } from "@/types/essay";
 import type { PageMeta } from "@/types/seo";
 import { essayDataScript } from "./essayFiles";
@@ -26,7 +26,7 @@ const SLOTS = {
   root: '<div id="root">',
 } as const;
 
-export const STATIC_PAGES: readonly PageMeta[] = [HOME_META, ESSAYS_META, COMPOSER_META, NOT_FOUND_META];
+export const STATIC_PAGES: readonly PageMeta[] = [...PUBLIC_PAGES, COMPOSER_META, NOT_FOUND_META];
 
 export function isPageTemplate(html: string): boolean {
   return Object.values(SLOTS).every((slot) => html.includes(slot));

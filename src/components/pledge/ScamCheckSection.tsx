@@ -4,7 +4,7 @@ import { buttonStyles } from "@/components/common/buttonStyles";
 import { Section, SectionHeader } from "@/components/common/Section";
 import { SebiText } from "@/components/common/SebiText";
 import { SECTIONS } from "@/constants/routes";
-import { SCAM_CHECK } from "@/content/home/scamCheck";
+import { SCAM_CHECK } from "@/content/pledge/scamCheck";
 import { useLanguage } from "@/hooks/useLanguage";
 import { whatsappShareUrl } from "@/services/whatsapp";
 import type { Language } from "@/types/content";
