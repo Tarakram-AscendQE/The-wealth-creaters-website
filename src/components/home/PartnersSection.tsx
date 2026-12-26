@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Column, Columns } from "@/components/common/Columns";
+import { Bilingual, BilingualParagraph } from "@/components/common/Bilingual";
 import { contactItems } from "@/components/common/ContactDetails";
 import { SampleTag } from "@/components/common/SampleTag";
 import { Section, SectionHeader } from "@/components/common/Section";
@@ -15,11 +15,16 @@ export function PartnersSection() {
   return (
     <Section id={SECTIONS.partners}>
       <SectionHeader title={PARTNERS.title} />
-      <Columns count={3} className="mt-[30px] mb-4">
-        {PARTNERS.groups.map((group) => (
-          <Column key={group.title.en} {...group} />
+      <div className="mt-[30px] mb-4 grid grid-cols-3 gap-7 upto-860:grid-cols-1">
+        {PARTNERS.groups.map(({ title, text }) => (
+          <div key={title.en}>
+            <h3 className="border-t-2 border-gold pt-3.5 text-[1.22rem]">
+              <Bilingual text={title} />
+            </h3>
+            <BilingualParagraph text={text} className="mt-2 text-[0.98rem] text-mist" />
+          </div>
         ))}
-      </Columns>
+      </div>
       <p>
         {items.length ? (
           items.map((item, index) => (

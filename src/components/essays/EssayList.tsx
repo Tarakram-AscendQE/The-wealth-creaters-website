@@ -2,17 +2,18 @@ import { Bilingual } from "@/components/common/Bilingual";
 import { SampleTag } from "@/components/common/SampleTag";
 import { SiteLink } from "@/components/common/SiteLink";
 import { essayPath } from "@/constants/routes";
-import { SUBJECT_NAMES } from "@/constants/subjects";
 import { ESSAY_LIST, readingTime } from "@/content/essayPages";
-import type { Language, Localized } from "@/types/content";
+import { usePublishedEssays } from "@/hooks/usePublishedEssays";
+import type { Localized } from "@/types/content";
 import type { EssaySummary } from "@/types/essay";
 import { formatDate } from "@/utils/date";
 
-/** A list of essays; null in prerendered HTML, before the list has been read. */
-export function EssayList({ essays }: { readonly essays: readonly EssaySummary[] | null }) {
+/** The published essays, newest first. */
+export function EssayList({ limit }: { readonly limit?: number }) {
+  const essays = usePublishedEssays();
   return (
     <div className="mt-[30px] border-t border-rule">
-      {essays?.map((essay) => (
+      {essays?.slice(0, limit).map((essay) => (
         <EssayRow key={essay.slug} essay={essay} />
       ))}
       {essays?.length === 0 ? (
@@ -32,9 +33,6 @@ function withFallback({ te, en }: Localized): Localized {
 function EssayRow({ essay }: { readonly essay: EssaySummary }) {
   const author = withFallback(essay.author);
   const time = readingTime(essay.minutes);
-  const subject = essay.subject ? SUBJECT_NAMES[essay.subject] : null;
-  const details = (language: Language) =>
-    [subject?.[language], author[language], time[language]].filter(Boolean).join(" · ");
   return (
     <SiteLink
       href={essayPath(essay.slug)}
@@ -52,7 +50,7 @@ function EssayRow({ essay }: { readonly essay: EssaySummary }) {
           <Bilingual text={withFallback(essay.summary)} />
         </p>
         <p className="mt-2 max-w-[68ch] text-[0.9rem] text-mist">
-          <Bilingual text={{ te: details("te"), en: details("en") }} />
+          <Bilingual text={{ te: `${author.te} · ${time.te}`, en: `${author.en} · ${time.en}` }} />
         </p>
       </span>
     </SiteLink>

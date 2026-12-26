@@ -13,16 +13,6 @@ export const ESSAY_LIST = {
   empty: { te: "మొదటి వ్యాసం త్వరలో.", en: "The first essay is coming soon." },
 } as const satisfies Record<string, Localized>;
 
-export const ESSAY_FILTER = {
-  label: { te: "అంశం", en: "Subject" },
-  all: { te: "అన్నీ", en: "All" },
-} as const satisfies Record<string, Localized>;
-
-/** Read out by screen readers when a subject is chosen. */
-export function essayCount(count: number): Localized {
-  return { te: `${count} ${count === 1 ? "వ్యాసం" : "వ్యాసాలు"}`, en: `${count} ${count === 1 ? "essay" : "essays"}` };
-}
-
 export function readingTime(minutes: number): Localized {
   return { te: `${minutes} ${minutes === 1 ? "నిమిషం" : "నిమిషాల"} పఠనం`, en: `${minutes} min read` };
 }

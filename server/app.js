@@ -7,8 +7,8 @@
 import compression from "compression";
 import express from "express";
 
-/** Files whose name changes with their content, such as assets/app-DuXHs4c2.js. */
-const FINGERPRINTED = /-[\w-]{8}\.(js|css)$/;
+/** Script files whose name changes with their content, such as assets/pageWriter-DuXHs4c2.js. */
+const FINGERPRINTED = /-[\w-]{8}\.js$/;
 
 /**
  * @param {string} siteDir The built site, normally dist/site.

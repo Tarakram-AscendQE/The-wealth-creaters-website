@@ -1,30 +1,29 @@
 import { Bilingual, BilingualParagraph } from "@/components/common/Bilingual";
 import { Container } from "@/components/common/Container";
-import { PageTitle } from "@/components/common/PageHeading";
+import { SectionHeader } from "@/components/common/Section";
 import { SebiText } from "@/components/common/SebiText";
-import { PLEDGE } from "@/content/pledge/pledge";
+import { SECTIONS } from "@/constants/routes";
+import { PLEDGE } from "@/content/home/pledge";
 
 const LINK = "font-semibold decoration-2 underline-offset-3";
 
-/** "Our word": the eight promises, on paper, each with how to tell whether it is kept. */
+/** "Our word": the eight promises, on paper. */
 export function PledgeSection() {
   return (
-    <section className="bg-paper pt-[clamp(40px,6vw,76px)] pb-band text-ink [--tone-focus:var(--color-ink)]">
+    <section id={SECTIONS.pledge} className="bg-paper py-band text-ink [--tone-focus:var(--color-ink)]">
       <Container>
-        <PageTitle title={PLEDGE.title} intro={PLEDGE.intro} onPaper />
-        <BilingualParagraph text={PLEDGE.howToCheck} className="mt-1.5 max-w-[60ch] text-[1.06rem] text-slate" />
+        <SectionHeader title={PLEDGE.title} intro={PLEDGE.intro} onPaper />
         <ol className="mt-[34px] grid grid-cols-2 gap-x-14 border-t-2 border-ink [counter-reset:promise] upto-860:grid-cols-1">
-          {PLEDGE.promises.map(({ title, text, check }) => (
+          {PLEDGE.promises.map(({ title, text }) => (
             <li
               key={title.en}
               className="grid grid-cols-[54px_1fr] border-b border-ink-rule py-[22px] [counter-increment:promise] before:font-latin before:text-[2.1rem] before:leading-[1.1] before:font-semibold before:text-bronze before:content-[counter(promise)]"
             >
               <div>
-                <h2 className="text-[1.28rem] text-ink">
+                <h3 className="text-[1.28rem] text-ink">
                   <Bilingual text={title} />
-                </h2>
+                </h3>
                 <BilingualParagraph text={text} className="mt-1.5 text-slate" />
-                <BilingualParagraph text={check} className="mt-2 text-[0.95rem] font-medium text-umber" />
               </div>
             </li>
           ))}

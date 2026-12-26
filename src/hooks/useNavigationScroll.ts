@@ -29,12 +29,8 @@ export function useNavigationScroll(): void {
     if (!complete) return;
     const previous = shown.current;
     shown.current = pathname;
-    if (previous === pathname) {
-      // Within a page the browser scrolls to the #section itself, and choosing a filter leaves the page where it
-      // is. The new address starts from here, for a later Back.
-      positions.current.set(key, window.scrollY);
-      return;
-    }
+    // Within a page the browser scrolls to the #section itself.
+    if (previous === pathname) return;
 
     const target = hash ? document.getElementById(hash.slice(1)) : null;
     if (previous === null) {

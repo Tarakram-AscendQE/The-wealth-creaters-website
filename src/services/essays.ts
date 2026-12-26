@@ -4,7 +4,6 @@
  */
 import { ESSAY_DATA_ID } from "@/constants/dom";
 import { essayPath } from "@/constants/routes";
-import { isSubjectId, SUBJECT_IDS, type SubjectId } from "@/constants/subjects";
 import type { Localized } from "@/types/content";
 import type { Essay, EssaySummary } from "@/types/essay";
 
@@ -26,7 +25,6 @@ export function readSummary(value: unknown): EssaySummary | null {
     title: localized(value.title),
     summary: localized(value.summary),
     author: localized(value.author),
-    ...(isSubjectId(value.subject) ? { subject: value.subject } : {}),
     minutes: typeof value.minutes === "number" && value.minutes > 0 ? value.minutes : 1,
     ...(value.sample ? { sample: true } : {}),
   };
@@ -41,11 +39,6 @@ export function readEssay(value: unknown): Essay | null {
 
 export function newestFirst<T extends EssaySummary>(essays: readonly T[]): T[] {
   return [...essays].sort((a, b) => (a.date < b.date ? 1 : -1));
-}
-
-/** The subjects that have at least one essay, in the site's order. */
-export function subjectsOf(essays: readonly EssaySummary[]): SubjectId[] {
-  return SUBJECT_IDS.filter((id) => essays.some(({ subject }) => subject === id));
 }
 
 let published: readonly EssaySummary[] | undefined;

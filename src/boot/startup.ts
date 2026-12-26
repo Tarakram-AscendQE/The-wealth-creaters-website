@@ -5,7 +5,7 @@
  */
 import { getSiteConfig } from "@/config/siteConfig";
 import { APP_READY_ATTRIBUTE, LAUNCH_OPEN_CLASS, PREVIEW_CLASS } from "@/constants/dom";
-import { hasLaunchFilm, isHome, isWithin, movedSection, normalizePath, ROUTES } from "@/constants/routes";
+import { isHome, normalizePath, ROUTES } from "@/constants/routes";
 import { applyLanguage, savedLanguage } from "@/services/language";
 import { currentSituation } from "@/services/launchSituation";
 import { decideLaunchMode, isClosedToVisitors } from "@/utils/launch";
@@ -22,17 +22,14 @@ html.classList.toggle(PREVIEW_CLASS, config.previewMode);
 // The composer is a team tool in English only.
 if (path !== ROUTES.composer) {
   applyLanguage(savedLanguage());
-  const moved = isHome(path) ? movedSection(window.location.hash) : null;
-  if (moved) {
-    window.location.replace(moved);
-  } else if (hasLaunchFilm(path)) {
+  if (isHome(path)) {
     if (decideLaunchMode(currentSituation())) {
       html.classList.add(LAUNCH_OPEN_CLASS);
       setTimeout(() => {
         if (!html.hasAttribute(APP_READY_ATTRIBUTE)) html.classList.remove(LAUNCH_OPEN_CLASS);
       }, FAILSAFE_MS);
     }
-  } else if (isWithin(path, ROUTES.essays) && isClosedToVisitors(config, Date.now())) {
+  } else if (path.startsWith(ROUTES.essays) && isClosedToVisitors(config, Date.now())) {
     window.location.replace(ROUTES.home);
   }
 }

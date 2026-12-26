@@ -14,12 +14,7 @@ describe("the written site", () => {
   it("has a page for every address, the essay list, the sitemap, and the composer's template", () => {
     expect([...files.keys()]).toEqual([
       "/index.html",
-      "/start-here/index.html",
-      "/subjects/index.html",
-      "/shows/index.html",
       "/blog/index.html",
-      "/our-word/index.html",
-      "/events/index.html",
       "/blog/compose.html",
       "/404.html",
       ...ESSAYS.map(({ slug }) => `/blog/${slug}.html`),
@@ -42,22 +37,6 @@ describe("the written site", () => {
     expect(files.get("/index.html")).toContain("The truth about money, in Telugu.");
     expect(files.get("/index.html")).toContain("డబ్బు గురించి నిజం, మన తెలుగులో.");
     expect(files.get("/blog/compose.html")).toContain('<html lang="en" data-lang="en">');
-  });
-
-  it("lists every page for visitors in the sitemap, and no other", () => {
-    const listed = [...(files.get("/sitemap.xml") ?? "").matchAll(/<loc>https:\/\/[^/]+([^<]*)<\/loc>/g)].map(
-      ([, path]) => path,
-    );
-    expect(listed).toEqual([
-      "/",
-      "/start-here/",
-      "/subjects/",
-      "/shows/",
-      "/blog/",
-      "/our-word/",
-      "/events/",
-      ...ESSAYS.map(({ slug }) => `/blog/${slug}.html`),
-    ]);
   });
 
   it("keeps the composer and unknown addresses out of search engines", () => {

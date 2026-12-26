@@ -13,7 +13,6 @@ export const EMPTY_DRAFT: EssayDraft = {
   authorTe: DEFAULT_AUTHOR.te,
   authorEn: DEFAULT_AUTHOR.en,
   date: "",
-  subject: "",
   slug: "",
   bodyTe: "",
   bodyEn: "",

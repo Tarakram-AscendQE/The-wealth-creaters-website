@@ -1,47 +1,46 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { getSiteConfig, LAUNCH_STYLES } from "@/config/siteConfig";
-import { hasLaunchFilm, isWithin, LAUNCH_HASH, ROUTES } from "@/constants/routes";
+import { isHome, LAUNCH_HASH, normalizePath, ROUTES } from "@/constants/routes";
 import { INITIAL_LAUNCH_STATE, LaunchFilm, type LaunchState } from "@/services/launchFilm";
 import { currentSituation } from "@/services/launchSituation";
 import { decideLaunchMode, isClosedToVisitors } from "@/utils/launch";
 
-/** Runs the countdown and launch film on the home page and the pages of its sections. The essays have none. */
+/** Runs the countdown and launch film on the home page, and leaves every other page alone. */
 export function useLaunchFilm(): { readonly film: LaunchFilm; readonly state: LaunchState } {
   const { pathname, search, hash, key } = useLocation();
   const navigate = useNavigate();
   const [film] = useState(() => new LaunchFilm());
   const state = useSyncExternalStore(film.subscribe, film.getState, () => INITIAL_LAUNCH_STATE);
-  const covered = hasLaunchFilm(pathname);
+  const onHome = isHome(pathname);
   const arrived = useRef(false);
 
-  // Arriving on these pages decides what covers them. From then on, going from one to another does not bring the
-  // countdown back; only /#launch and /#stage open the film.
+  // Arriving on the home page decides what covers it. After that, only /#launch and /#stage open the film.
   useLayoutEffect(() => {
-    if (!covered) return;
+    if (!onHome) return;
     const arriving = !arrived.current;
     arrived.current = true;
     const mode = decideLaunchMode(currentSituation());
     if (mode && (arriving || mode === "film" || mode === "stage")) film.open(mode);
     else if (arriving) film.uncover();
-  }, [film, covered, hash, key]);
+  }, [film, onHome, hash, key]);
 
   // Before the launch, live visitors who follow a link to the essays come back to the countdown. The startup
   // script does the same when an essay address is opened directly.
   useLayoutEffect(() => {
-    if (isWithin(pathname, ROUTES.essays) && isClosedToVisitors(getSiteConfig(), Date.now())) {
+    if (normalizePath(pathname).startsWith(ROUTES.essays) && isClosedToVisitors(getSiteConfig(), Date.now())) {
       void navigate(ROUTES.home, { replace: true });
     }
   }, [navigate, pathname]);
 
-  // Leaving for the essays, or the app going away.
+  // Leaving the home page, or the app going away.
   useEffect(() => {
-    if (!covered) return;
+    if (!onHome) return;
     return () => {
       arrived.current = false;
       film.uncover();
     };
-  }, [film, covered]);
+  }, [film, onHome]);
 
   // Once the film is over, its address goes too, so a reload shows the site.
   useEffect(

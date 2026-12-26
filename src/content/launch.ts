@@ -2,7 +2,7 @@
 import type { LaunchStyle } from "@/types/config";
 import type { Localized } from "@/types/content";
 import type { TimeLeft } from "@/utils/launch";
-import { SUBJECTS } from "./subjects/subjects";
+import { SUBJECTS } from "./home/subjects";
 
 /** The four services, in the order of the mark's bars. */
 export const SERVICES: readonly Localized[] = SUBJECTS.subjects.map(({ name }) => name);

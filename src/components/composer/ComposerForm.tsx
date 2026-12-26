@@ -1,6 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { buttonStyles } from "@/components/common/buttonStyles";
-import { SUBJECT_IDS, SUBJECT_NAMES } from "@/constants/subjects";
 import { useEssayComposer } from "@/hooks/useEssayComposer";
 import type { EssayDraft } from "@/services/composer";
 import { cn } from "@/utils/cn";
@@ -53,22 +52,7 @@ export function ComposerForm({ initial }: { readonly initial: EssayDraft }) {
           <Field id="date" label="Date">
             <input {...field("date")} className={CONTROL} type="date" />
           </Field>
-          <Field id="subject" label="Subject" hint="(for the filter on the Essays page)">
-            <select {...field("subject")} className={CONTROL} required>
-              <option value="">Choose a subject</option>
-              {SUBJECT_IDS.map((id) => (
-                <option key={id} value={id}>
-                  {SUBJECT_NAMES[id].en}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field
-            id="slug"
-            label="Page name"
-            hint="(letters, numbers, hyphens; filled in for you)"
-            className="col-span-full"
-          >
+          <Field id="slug" label="Page name" hint="(letters, numbers, hyphens; filled in for you)">
             <input {...field("slug")} className={CONTROL} placeholder="why-we-give-no-tips" />
           </Field>
           <Field id="bodyTe" label="Essay in Telugu · వ్యాసం">
@@ -103,13 +87,12 @@ interface FieldProps {
   readonly id: string;
   readonly label: string;
   readonly hint?: string;
-  readonly className?: string;
   readonly children: ReactNode;
 }
 
-function Field({ id, label, hint, className, children }: FieldProps) {
+function Field({ id, label, hint, children }: FieldProps) {
   return (
-    <div className={className}>
+    <div>
       <label htmlFor={id} className="mb-1.5 block text-[0.95rem] font-semibold">
         {hint ? `${label} ` : label}
         {hint ? <small className="font-normal text-mist">{hint}</small> : null}

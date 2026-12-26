@@ -1,6 +1,5 @@
 /** Turns what was typed in the composer into the two files that publish an essay. */
 import { getSiteConfig } from "@/config/siteConfig";
-import type { SubjectId } from "@/constants/subjects";
 import type { Essay, EssaySummary } from "@/types/essay";
 import { readingMinutes, slugify, summarize } from "@/utils/essayMarkup";
 import { postsFile, toSummary } from "./essayFiles";
@@ -12,8 +11,6 @@ export interface EssayDraft {
   readonly authorTe: string;
   readonly authorEn: string;
   readonly date: string;
-  /** Empty until one is chosen. */
-  readonly subject: SubjectId | "";
   readonly slug: string;
   readonly bodyTe: string;
   readonly bodyEn: string;
@@ -29,7 +26,6 @@ const RESERVED = /^(index|compose|posts)$/;
 export function draftProblem(draft: EssayDraft): string | null {
   if (!draft.titleTe.trim() || !draft.bodyTe.trim()) return "Add the Telugu title and the Telugu essay first.";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.date)) return "Choose the date.";
-  if (!draft.subject) return "Choose the subject.";
   return null;
 }
 
@@ -59,7 +55,6 @@ export function essayFromDraft(draft: EssayDraft, published: readonly EssaySumma
       te: draft.authorTe.trim() || DEFAULT_AUTHOR.te,
       en: draft.authorEn.trim() || DEFAULT_AUTHOR.en,
     },
-    ...(draft.subject ? { subject: draft.subject } : {}),
     minutes: readingMinutes(body.te),
     body,
   };

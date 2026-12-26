@@ -1,7 +1,7 @@
-import type { TitledText } from "@/types/content";
+import type { TextSectionContent } from "@/types/content";
 
 /** The team's experience. */
-export const TEAM: TitledText = {
+export const TEAM: TextSectionContent = {
   title: {
     te: "మూడు దశాబ్దాలకు పైగా ఇదే రంగంలో.",
     en: "More than three decades in this field.",

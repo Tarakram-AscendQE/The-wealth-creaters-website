@@ -2,9 +2,8 @@ import { Bilingual, BilingualParagraph } from "@/components/common/Bilingual";
 import { buttonStyles } from "@/components/common/buttonStyles";
 import { ChannelButtons } from "@/components/common/ChannelButtons";
 import { Container } from "@/components/common/Container";
-import { SiteLink } from "@/components/common/SiteLink";
 import { CalendarIcon } from "@/components/icons/Icons";
-import { ROUTES, SECTIONS } from "@/constants/routes";
+import { SECTIONS } from "@/constants/routes";
 import { PUBLIC_FILES } from "@/constants/site";
 import { HERO } from "@/content/home/hero";
 
@@ -24,10 +23,10 @@ export function HeroSection() {
         />
         <div className="flex max-w-[560px] flex-wrap gap-3">
           <ChannelButtons />
-          <SiteLink className={buttonStyles()} href={ROUTES.events}>
+          <a className={buttonStyles()} href={`#${SECTIONS.events}`}>
             <CalendarIcon />
             <Bilingual text={HERO.register} />
-          </SiteLink>
+          </a>
         </div>
         <p className="mt-[22px] text-[0.98rem] text-haze">
           <Bilingual text={HERO.free} />

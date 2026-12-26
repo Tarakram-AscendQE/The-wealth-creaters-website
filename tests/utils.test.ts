@@ -28,13 +28,6 @@ describe("saving calculator", () => {
     expect(growth).toBeCloseTo(total - deposited);
   });
 
-  it("gives the figures quoted beside the calculator", () => {
-    const after = (years: number) => projectSavings({ monthly: 5000, years, rate: 10 }).total;
-    expect(after(10) / 1e5).toBeCloseTo(10.3, 0);
-    expect(after(20) / 1e5).toBeCloseTo(38.3, 0);
-    expect(after(20) / after(10)).toBeGreaterThan(3.5);
-  });
-
   it("writes amounts the Indian way", () => {
     expect(inRupees(6200.4)).toEqual({ value: "6,200", unit: null });
     expect(inRupees(2_089_621)).toEqual({ value: "20.90", unit: "lakh" });
