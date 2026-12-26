@@ -20,6 +20,19 @@ export const EVENTS: EventsContent = {
         te: "మార్కెట్ ప్రాథమిక అంశాలు, రిస్క్, మోసాల నుంచి రక్షణ.",
         en: "Market basics, risk, and protecting yourself from fraud.",
       },
+      audience: {
+        te: "ఇప్పటివరకు పెట్టుబడి పెట్టనివారు, ఒకసారి నష్టపోయి ఈసారి తెలుసుకుని మొదలుపెట్టాలనుకునేవారు.",
+        en: "People who have never invested, and people who lost money once and want to understand before starting again.",
+      },
+      questions: [
+        { te: "షేర్ కొన్నప్పుడు నిజంగా ఏం జరుగుతుంది?", en: "What really happens when I buy a share?" },
+        { te: "నేను ఎంత రిస్క్ తట్టుకోగలను?", en: "How much risk can I carry?" },
+        { te: "గ్రూప్‌లో వచ్చిన ఆఫర్ నిజమో కాదో ఎలా తెలుస్తుంది?", en: "How do I tell whether an offer from a group is real?" },
+      ],
+      prepare: {
+        te: "మీ ప్రశ్నలు రాసుకుని రండి. బ్యాంక్, డీమ్యాట్ వివరాలు తీసుకురావద్దు, వాటి అవసరం ఉండదు.",
+        en: "Bring your questions in writing. Leave bank and demat details at home, as nobody will need them.",
+      },
     },
     {
       title: {
@@ -30,6 +43,16 @@ export const EVENTS: EventsContent = {
         te: "పత్రాల తనిఖీ, గృహ రుణం, RERA కింద మీ హక్కులు.",
         en: "Document checks, home loans, and your rights under RERA.",
       },
+      audience: { te: "మొదటి ఇల్లు లేదా ప్లాట్ కొనాలనుకునే కుటుంబాలు.", en: "Families planning to buy their first home or plot." },
+      questions: [
+        { te: "అడ్వాన్స్ ఇచ్చే ముందు ఏ పత్రాలు అడగాలి?", en: "Which papers do I ask for before paying an advance?" },
+        { te: "నా ఆదాయం ఎంత రుణం మోయగలదు?", en: "How much of a loan can my income carry?" },
+        { te: "ప్రాజెక్ట్ ఆలస్యమైతే RERA కింద నేను ఏం చేయవచ్చు?", en: "If the project is late, what can I do under RERA?" },
+      ],
+      prepare: {
+        te: "మీరు చూస్తున్న ప్రాజెక్ట్ పేరు, RERA నంబర్ రాసుకుని రండి. అసలు పత్రాలు ఇంట్లోనే ఉంచండి.",
+        en: "Note down the name and RERA number of the project you are considering. Leave original papers at home.",
+      },
     },
     {
       title: {
@@ -39,6 +62,19 @@ export const EVENTS: EventsContent = {
       summary: {
         te: "నైపుణ్య శిక్షణ, ఇంటర్న్‌షిప్‌లు, ప్లేస్‌మెంట్ అవకాశాలు.",
         en: "Skill training, internships and placement openings.",
+      },
+      audience: {
+        te: "చదువు పూర్తి చేస్తున్న విద్యార్థులు, ఉద్యోగం మారాలనుకునేవారు.",
+        en: "Students finishing their studies, and people who want to change jobs.",
+      },
+      questions: [
+        { te: "నా చదువుకు ఏ ఉద్యోగాలు సరిపోతాయి?", en: "Which jobs suit what I studied?" },
+        { te: "AI సాధనాలను పనిలో ఎలా వాడాలి?", en: "How do I use AI tools at work?" },
+        { te: "ఇంటర్వ్యూలో నా పనిని ఎలా చూపించాలి?", en: "How do I show my work in an interview?" },
+      ],
+      prepare: {
+        te: "రెజ్యూమె ప్రతులు కొన్ని, మీరు చేసిన ఒక పని చూపించడానికి తెచ్చుకోండి. ఉద్యోగ హామీ ఉండదు, దానికి రుసుమూ ఉండదు.",
+        en: "Carry a few copies of your résumé and one piece of work you have done. No job is guaranteed, and no fee is charged for one.",
       },
     },
   ],

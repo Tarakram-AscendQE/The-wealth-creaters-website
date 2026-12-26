@@ -1,7 +1,8 @@
 /** Server entry, used only at build time (scripts/prerender.ts) and by the development server. */
-import { essayPath, essaySlugOf, ROUTES } from "./constants/routes";
+import { essayPath, essaySlugOf } from "./constants/routes";
 import { DEFAULT_SITE_URL } from "./constants/site";
 import { ESSAYS } from "./content/essays";
+import { PUBLIC_PAGES } from "./routes/pageMeta";
 import { essayDataScript, postsFile } from "./services/essayFiles";
 import { STATIC_PAGES, TEMPLATE_PATH, writeEssayPage, writeStaticPage } from "./services/pageWriter";
 import type { Essay } from "./types/essay";
@@ -18,7 +19,7 @@ export function renderPostsFile(): string {
 }
 
 function renderSitemap(): string {
-  const pages = [ROUTES.home, ROUTES.essays, ...ESSAYS.map((essay) => essayPath(essay.slug))];
+  const pages = [...PUBLIC_PAGES.map((page) => page.path), ...ESSAYS.map((essay) => essayPath(essay.slug))];
   const urls = pages.map((path) => `  <url><loc>${DEFAULT_SITE_URL}${path}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -4,8 +4,18 @@ import type { Essay, EssaySummary } from "@/types/essay";
 import { jsonForScript } from "@/utils/html";
 
 /** The list entry of an essay: everything except its body. */
-export function toSummary({ slug, date, title, summary, author, minutes, sample }: EssaySummary): EssaySummary {
-  return { slug, date, title, summary, author, minutes, ...(sample ? { sample } : {}) };
+export function toSummary(essay: EssaySummary): EssaySummary {
+  const { slug, date, title, summary, author, subject, minutes, sample } = essay;
+  return {
+    slug,
+    date,
+    title,
+    summary,
+    author,
+    ...(subject ? { subject } : {}),
+    minutes,
+    ...(sample ? { sample } : {}),
+  };
 }
 
 /** blog/posts.js */

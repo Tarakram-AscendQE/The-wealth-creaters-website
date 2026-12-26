@@ -13,7 +13,7 @@ interface LaunchOverlayProps {
   readonly state: LaunchState;
 }
 
-/** The countdown and launch film, covering the home page. The rules are in services/launchFilm.ts. */
+/** The countdown and launch film, covering the page. The rules are in services/launchFilm.ts. */
 export function LaunchOverlay({ film, state }: LaunchOverlayProps) {
   const overlay = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);

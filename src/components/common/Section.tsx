@@ -1,18 +1,20 @@
 import type { ReactNode } from "react";
 import type { SectionId } from "@/constants/routes";
+import type { SubjectId } from "@/constants/subjects";
 import type { Localized } from "@/types/content";
 import { cn } from "@/utils/cn";
 import { Bilingual, BilingualParagraph } from "./Bilingual";
 import { Container } from "./Container";
 
 interface SectionProps {
-  readonly id: SectionId;
+  /** Only for sections that links point to. */
+  readonly id?: SectionId | SubjectId;
   readonly children: ReactNode;
   readonly className?: string;
   readonly containerClassName?: string;
 }
 
-/** A band of the home page. */
+/** A band of a page. */
 export function Section({ id, children, className, containerClassName }: SectionProps) {
   return (
     <section id={id} className={cn("border-t border-rule py-band", className)}>
@@ -23,18 +25,17 @@ export function Section({ id, children, className, containerClassName }: Section
 
 interface SectionHeaderProps {
   readonly title: Localized;
-  readonly intro?: Localized;
+  readonly intro?: Localized | undefined;
   readonly titleClassName?: string;
-  readonly onPaper?: boolean;
 }
 
-export function SectionHeader({ title, intro, titleClassName, onPaper = false }: SectionHeaderProps) {
+export function SectionHeader({ title, intro, titleClassName }: SectionHeaderProps) {
   return (
     <>
       <h2 className={titleClassName}>
         <Bilingual text={title} />
       </h2>
-      {intro ? <Lede text={intro} onPaper={onPaper} /> : null}
+      {intro ? <Lede text={intro} /> : null}
     </>
   );
 }

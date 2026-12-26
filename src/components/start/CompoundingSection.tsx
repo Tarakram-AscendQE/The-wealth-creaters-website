@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Bilingual, BilingualParagraph } from "@/components/common/Bilingual";
+import { Column, Columns } from "@/components/common/Columns";
 import { Section, SectionHeader } from "@/components/common/Section";
 import { SECTIONS } from "@/constants/routes";
-import { COMPOUNDING } from "@/content/home/compounding";
+import { COMPOUNDING } from "@/content/start/compounding";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { Localized } from "@/types/content";
 import { cn } from "@/utils/cn";
@@ -86,6 +87,14 @@ export function CompoundingSection() {
           <BilingualParagraph text={COMPOUNDING.note} className="mt-[18px] text-[0.88rem] text-mist" />
         </div>
       </div>
+      <h3 className="mt-14 text-[1.4rem]">
+        <Bilingual text={COMPOUNDING.reading.title} />
+      </h3>
+      <Columns count={4} className="mt-6">
+        {COMPOUNDING.reading.items.map((item) => (
+          <Column key={item.title.en} {...item} />
+        ))}
+      </Columns>
     </Section>
   );
 }

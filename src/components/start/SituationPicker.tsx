@@ -1,16 +1,15 @@
-import { Bilingual } from "@/components/common/Bilingual";
-import { Section, SectionHeader } from "@/components/common/Section";
-import { SECTIONS } from "@/constants/routes";
-import { START_HERE } from "@/content/home/startHere";
+import { Bilingual, BilingualParagraph } from "@/components/common/Bilingual";
+import { Container } from "@/components/common/Container";
+import { START_HERE } from "@/content/start/startHere";
 import { useTabs } from "@/hooks/useTabs";
 import type { StartPath } from "@/types/content";
 
-export function StartHereSection() {
+/** Pick a situation, and see what to learn first and which show to watch. */
+export function SituationPicker() {
   const { selected, tabProps } = useTabs(START_HERE.paths.length);
   return (
-    <Section id={SECTIONS.start}>
-      <SectionHeader title={START_HERE.title} intro={START_HERE.intro} />
-      <div className="mt-[34px] grid grid-cols-[5fr_7fr] items-start gap-[clamp(20px,4vw,56px)] upto-860:grid-cols-1">
+    <Container className="pb-band">
+      <div className="mt-3 grid grid-cols-[5fr_7fr] items-start gap-[clamp(20px,4vw,56px)] upto-860:grid-cols-1">
         <div
           role="tablist"
           aria-label="Situations"
@@ -44,7 +43,7 @@ export function StartHereSection() {
           ))}
         </div>
       </div>
-    </Section>
+    </Container>
   );
 }
 
@@ -56,14 +55,17 @@ function Advice({ path }: { readonly path: StartPath }) {
         <Bilingual text={START_HERE.panelTitle} />
       </h3>
       <ol className="mt-3.5 mb-[22px] [counter-reset:lesson]">
-        {path.lessons.map((lesson) => (
+        {path.lessons.map(({ name, explanation }) => (
           <li
-            key={lesson.en}
+            key={name.en}
             className="grid grid-cols-[40px_1fr] items-baseline border-b border-rule py-[13px] text-[1.08rem] [counter-increment:lesson] before:font-latin before:text-[1.5rem] before:leading-[1.2] before:font-semibold before:text-gold before:content-[counter(lesson)]"
           >
-            <span>
-              <Bilingual text={lesson} />
-            </span>
+            <div>
+              <b className="font-semibold">
+                <Bilingual text={name} />
+              </b>
+              <BilingualParagraph text={explanation} className="mt-1 text-[0.98rem] text-mist" />
+            </div>
           </li>
         ))}
       </ol>

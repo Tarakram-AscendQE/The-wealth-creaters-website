@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ESSAYS } from "@/content/essays";
 import { draftProblem, essayFromDraft, type EssayDraft } from "@/services/composer";
 import { postsFile, toSummary } from "@/services/essayFiles";
-import { newestFirst, readEssay, readSummary } from "@/services/essays";
+import { newestFirst, readEssay, readSummary, subjectsOf } from "@/services/essays";
 import { EMPTY_DRAFT } from "@/hooks/useEssayComposer";
 import { parseEssay, readingMinutes, slugify, summarize } from "@/utils/essayMarkup";
 
@@ -13,6 +13,7 @@ const draft: EssayDraft = {
   titleEn: "Gold & chits",
   bodyTe: "మొదటి పేరా.",
   date: "2026-12-30",
+  subject: "personal-finance",
 };
 
 describe("writing rules", () => {
@@ -52,6 +53,29 @@ describe("the essay list", () => {
     expect(newestFirst(list).map(({ date }) => date)).toEqual(["2026-03-01", "2026-02-01", "2026-01-01"]);
   });
 
+  it("keeps only the site's own subjects, and offers those that have essays, in the site's order", () => {
+    const list = ["real-estate", "gossip", undefined, "stock-markets", "real-estate"].flatMap(
+      (subject, index) => readSummary({ slug: `essay-${index}`, subject }) ?? [],
+    );
+    expect(list.map(({ subject }) => subject)).toEqual([
+      "real-estate",
+      undefined,
+      undefined,
+      "stock-markets",
+      "real-estate",
+    ]);
+    expect(subjectsOf(list)).toEqual(["stock-markets", "real-estate"]);
+    expect(subjectsOf([])).toEqual([]);
+  });
+
+  it("files every essay kept with the site under a subject, with its reading time and an English translation", () => {
+    for (const essay of ESSAYS) {
+      expect(essay.subject, essay.slug).toBeDefined();
+      expect(essay.minutes, essay.slug).toBe(readingMinutes(essay.body.te));
+      expect(parseEssay(essay.body.en), essay.slug).toHaveLength(parseEssay(essay.body.te).length);
+    }
+  });
+
   it("writes posts.js so that it reads back the same, without essay bodies", () => {
     const window: { TWC_POSTS?: unknown } = {};
     runInNewContext(postsFile(ESSAYS), { window });
@@ -69,10 +93,11 @@ describe("the composer", () => {
     expect(draftProblem(draft)).toBeNull();
     expect(draftProblem({ ...draft, titleTe: " " })).toMatch(/Telugu title/);
     expect(draftProblem({ ...draft, date: "" })).toBe("Choose the date.");
+    expect(draftProblem({ ...draft, subject: "" })).toBe("Choose the subject.");
   });
 
   it("names the page after the English title and never replaces the site's own files", () => {
-    expect(essayFromDraft(draft, []).slug).toBe("gold-chits");
+    expect(essayFromDraft(draft, [])).toMatchObject({ slug: "gold-chits", subject: "personal-finance" });
     expect(essayFromDraft({ ...draft, slug: "Index" }, []).slug).toBe("essay-index");
   });
 
