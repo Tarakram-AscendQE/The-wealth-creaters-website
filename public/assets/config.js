@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────
    The Wealth Creaters — site settings
    This is the only file you need to edit to take the site live.
-   It can be edited on the host: no rebuild is needed.
+   A change goes live with the next deploy (README.md, section 1).
    ───────────────────────────────────────────────────────────── */
 window.TWC = {
 

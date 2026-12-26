@@ -1,5 +1,5 @@
 /**
- * Reads the settings in public/assets/config.js (window.TWC). That file is edited by hand on the host,
+ * Reads the settings in public/assets/config.js (window.TWC). That file is edited by hand,
  * so nothing in it is trusted: a missing or mistyped value falls back to its safe default.
  */
 import { DEFAULT_SITE_URL } from "@/constants/site";

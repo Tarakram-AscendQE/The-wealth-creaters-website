@@ -1,6 +1,6 @@
 # The Wealth Creaters website
 
-The website of The Wealth Creaters (wealthcreaters.com), in Telugu and English. It is built with React, TypeScript, and Tailwind CSS, and published as a plain static site: no database and no server code, so any web host works.
+The website of The Wealth Creaters (wealthcreaters.com), in Telugu and English. It is built with React, TypeScript, and Tailwind CSS, and every page is written as plain HTML when it is built. A small Node.js server, `server.js`, serves the result on GoDaddy Node.js Hosting. There is no database.
 
 - **Taking the site live, launch day, essays:** sections 1 to 6.
 - **Working on the code:** sections 7 to 9.
@@ -9,32 +9,44 @@ The website of The Wealth Creaters (wealthcreaters.com), in Telugu and English. 
 
 ## 1. Put it online
 
-1. Build the site (Node.js 22.18 or newer):
+### GoDaddy Node.js Hosting
 
-   ```bash
-   npm ci
-   npm run build
-   ```
+GoDaddy takes the code from this GitHub repository. On every deploy it installs the packages in `dependencies`, runs `npm run build`, then runs `npm start`, which serves `dist/site` on the port GoDaddy gives in `PORT`.
 
-2. Upload the **contents** of `dist/site/` to the web root, keeping the folders as they are. Do not upload anything else.
-3. Serve the site over HTTPS.
-4. Set the host to answer unknown addresses with `/404.html`. Many static hosts do this on their own.
-5. If the host lets you set caching, use `Cache-Control: no-cache` for `.html` files and for `config.js`, `posts.js`, `app.js`, and `app.css`. Their names never change, so browsers must check for a new version. Pictures can be cached for longer.
-6. Open these addresses and check that each loads:
+**Set it up once**
+
+1. In GoDaddy Node.js Hosting, create an app and connect it to this repository, branch `main`.
+2. If it asks, enter the build command `npm run build`, the start command `npm start`, and Node.js 22.22 or newer. No environment variables are needed.
+3. Deploy, and open the address GoDaddy gives the app. Check that each of these loads:
    - `/` (home; before the launch moment it shows the countdown)
    - `/blog/` (essays)
    - `/blog/compose.html` (composer)
    - `/#stage` (launch-event mode, section 3)
+   - a made-up address such as `/nope` (the "page not found" page)
+4. Do the checklist in section 6.
+5. Connect the domain `wealthcreaters.com`, publish, and check that it opens over `https://`.
 
-The site needs a web server. Opening the files directly from a folder does not work; use `npm run preview` to see the built site on your own computer.
+**Change something later.** Commit the change to `main`; GoDaddy then deploys the new version. If the dashboard asks you to publish it, do so. Small changes, such as the settings in section 2, can be made on the GitHub website: open the file, press the pencil, and commit. Files cannot be edited on GoDaddy itself: every deploy builds the site again from the repository.
+
+**Keep these as they are,** because GoDaddy depends on them: `main`, `scripts.build`, and `scripts.start` in `package.json`; `package-lock.json`; `.npmrc`; and the build's packages (`vite`, `@vitejs/plugin-react`, `tailwindcss`, `@tailwindcss/vite`) in `dependencies`, since GoDaddy does not install `devDependencies`. The full rules are in GoDaddy's [deploy contract](https://github.com/godaddy/nodejs-hosting-agent-skill/blob/main/skills/godaddy-nodejs-hosting/contract.md).
+
+**If a deploy fails,** run what GoDaddy runs in a fresh copy of the repository, and read the first error:
+
+```bash
+npm ci --omit=dev && npm run build && npm start
+```
+
+### Any other host
+
+A host that runs Node.js works the same way. For a host that only serves files, run `npm ci` and `npm run build`, then upload the **contents** of `dist/site/` to the web root. Set it to answer unknown addresses with `/404.html`, and to send `Cache-Control: no-cache` for `.html` files, `config.js`, `posts.js`, `app.js`, and `app.css`, whose names never change.
+
+### What visitors' browsers load
 
 The pages load three font families from Google Fonts, and nothing else from outside. There are no cookies and no analytics. The browser remembers a few things on the person's own device only: the chosen language, that the launch film has been seen, and (in the composer) the author name last used.
 
 ## 2. Settings: `assets/config.js`
 
-All settings are in one plain file, `public/assets/config.js`. The build copies it to `dist/site/assets/config.js`.
-
-**It can be edited directly on the host, with no rebuild.** Make the same change in `public/assets/config.js`, or the next upload will undo it.
+All settings are in one plain file, `public/assets/config.js`. Change it, commit to `main`, and the change goes live with the next deploy (section 1). On launch day, make changes early enough for the deploy to finish.
 
 | Setting                               | What it does                                                                                                                                                                                                                                                                                             |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -76,32 +88,30 @@ All settings are in one plain file, `public/assets/config.js`. The build copies 
 
 **Timing the tap.** If the guest taps before `launch.at`, the stage screen shows the home page, but a reload, the essays, and everyone else still get the countdown until `launch.at`. Set `launch.at` to the planned moment of the tap, or a minute earlier, so the public countdown and the stage finish together.
 
-**The countdown depends on each visitor's own device clock.** It is a curtain, not a lock: the files are public as soon as they are uploaded. If the site must not be reachable at all before the event, upload it only at launch time.
+**The countdown depends on each visitor's own device clock.** It is a curtain, not a lock: the site is public as soon as it is deployed. If the site must not be reachable at all before the event, deploy it only at launch time.
 
 ## 4. Essays
 
 Essays are written in Telugu. Each page also carries an English translation; the reader switches with the language buttons in the header. If no translation is supplied, the English view says it is on its way and shows the Telugu text.
 
-**To publish an essay (no rebuild needed)**
+**To publish an essay**
 
-1. Open `/blog/compose.html` on the live site.
+1. Open `/blog/compose.html` on the site.
 2. Paste the Telugu title and essay, and the English title and translation. Leave a blank line between paragraphs. Start a line with `##` for a sub-heading and with `>` for a pull-quote.
-3. Press **Create the files**. Download the two files it makes: the essay page (for example `gold-and-chits.html`) and the updated `posts.js`.
-4. Upload both into the `blog/` folder on the host, replacing the old `posts.js`.
+3. Press **Create the files** and download the essay page, for example `gold-and-chits.html`.
+4. In a copy of this repository, add the essay, then commit and push to `main`:
 
-The essay now appears on the Essays page, and the three newest essays appear on the home page. Publishing again with the same page name replaces that essay, which is how a translation is added later.
+   ```bash
+   npm run essay:add -- ~/Downloads/gold-and-chits.html
+   ```
 
-**Then keep the essay with the code.** The build writes `posts.js` from the essays in `src/content/essays/`, so an essay that is only on the host would drop off the list at the next full upload. Add it with:
+The deploy writes the essay's page, adds it to the Essays page and to `sitemap.xml`, and shows the three newest essays on the home page. Adding an essay with the same page name replaces it, which is how a translation is added later.
 
-```bash
-npm run essay:add -- ~/Downloads/gold-and-chits.html
-```
+The composer also makes an updated `posts.js` and says to upload both files into the `blog` folder. That is for hosts that only serve files; on GoDaddy, use step 4 instead.
 
-The next build then includes its page, its place in the list, and its address in `sitemap.xml`.
+**To remove an essay:** delete its `.json` file from `src/content/essays/`, commit, and push.
 
-**To remove an essay:** delete its `.json` file from `src/content/essays/`, rebuild, upload, and delete its `.html` file from the host. To do it on the host alone, delete the `.html` file and the essay's block in `blog/posts.js`.
-
-**The sample essay.** `why-we-give-no-tips` is a sample. Either approve it as TWC's own opening piece by deleting the line `"sample": true` from `src/content/essays/why-we-give-no-tips.json` (and the comma before it, if it is the last line), then rebuilding, or remove it as described above.
+**The sample essay.** `why-we-give-no-tips` is a sample. Either approve it as TWC's own opening piece by deleting the line `"sample": true` from `src/content/essays/why-we-give-no-tips.json` (and the comma before it, if it is the last line), or remove it as described above.
 
 ## 5. Event-interest form
 
@@ -142,11 +152,13 @@ Turning preview off hides every "Sample" tag, so whatever is still a sample will
 
 ## 7. Work on the code
 
+You need Node.js 22.22 or newer.
+
 ```bash
 npm ci               # install
 npm run dev          # development server at http://localhost:5173
 npm run build        # build into dist/site
-npm run preview      # serve the built site at http://localhost:4173
+npm start            # serve the built site as GoDaddy does, at http://localhost:3000
 npm run check        # formatting, lint, types, unit tests, build
 ```
 
@@ -161,10 +173,11 @@ npm run check        # formatting, lint, types, unit tests, build
 | `src/utils/`, `src/constants/`, `src/types/`, `src/config/` | Small pure functions, fixed values, types, and the reading of `config.js`                                 |
 | `src/boot/startup.ts`                                       | A short script placed in the page head. It sets the language and the countdown before anything is painted |
 | `src/styles/index.css`                                      | Tailwind theme (colors, fonts, breakpoints), base styles, and film animations                             |
+| `server.js`, `server/`                                      | The Node.js server used on GoDaddy                                                                        |
 | `scripts/`                                                  | Prerendering and `essay:add`                                                                              |
 | `tests/`                                                    | Unit tests                                                                                                |
 
-**Changing the words.** Edit the files in `src/content/` (home page: one file per section in `src/content/home/`), always both languages, then rebuild.
+**Changing the words.** Edit the files in `src/content/` (home page: one file per section in `src/content/home/`), always both languages.
 
 **Things to know before changing the code**
 
@@ -186,4 +199,4 @@ This site replaced a hand-written HTML, CSS, and JavaScript site. It keeps the s
 - **One address for both languages.** The switch happens in the browser. Search engines will mainly index the Telugu text. Separate English addresses are a later improvement.
 - **Hero picture.** `public/assets/hero-elephant.jpg` was enlarged from a 1600-pixel banner and is slightly soft on large screens. Replace it with a crop of the original artwork (same shape, about 1456 × 530 or larger) under the same name.
 - **Sharing picture.** `public/assets/og-image.jpg` is what WhatsApp and social apps show when a link is shared. Replace it under the same name if a better one exists.
-- **The composer makes files; it does not upload them.** Someone with access to the host must upload the two files.
+- **The composer makes files; it does not upload them.** Someone who works with this repository must add the essay (section 4).
