@@ -40,7 +40,7 @@ export function readEssay(value: unknown): Essay | null {
 }
 
 export function newestFirst<T extends EssaySummary>(essays: readonly T[]): T[] {
-  return [...essays].sort((a, b) => (a.date < b.date ? 1 : -1));
+  return [...essays].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 /** The subjects that have at least one essay, in the site's order. */
