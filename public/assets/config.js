@@ -9,7 +9,7 @@ window.TWC = {
   //         and lets a reviewer skip the launch countdown.
   // false = live mode: hides them, and the countdown cannot be skipped.
   //         Set to false only after the checklist in README.md is done.
-  previewMode: true,
+  previewMode: false,
 
   // Channel links. Every Subscribe / WhatsApp button on every page uses these.
   links: {
@@ -38,5 +38,5 @@ window.TWC = {
   },
 
   // The public address, used in the sharing details of essay pages made by the composer.
-  siteUrl: "https://wealthcreaters.com"
+  siteUrl: "https://thewealthcreaters.org"
 };

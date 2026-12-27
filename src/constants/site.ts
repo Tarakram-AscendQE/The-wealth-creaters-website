@@ -3,7 +3,7 @@ export const SITE_NAME = "The Wealth Creaters";
 export const SITE_NAME_CAPS = "THE WEALTH CREATERS";
 export const SITE_NAME_TE = "ది వెల్త్ క్రియేటర్స్";
 export const SITE_SHORT_NAME = "TWC";
-export const SITE_DOMAIN = "wealthcreaters.com";
+export const SITE_DOMAIN = "thewealthcreaters.org";
 export const DEFAULT_SITE_URL = `https://${SITE_DOMAIN}`;
 
 export const SEBI_URL = "https://www.sebi.gov.in/";

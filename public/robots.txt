@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /blog/compose.html
-Sitemap: https://wealthcreaters.com/sitemap.xml
+Sitemap: https://thewealthcreaters.org/sitemap.xml

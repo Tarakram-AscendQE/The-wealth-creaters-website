@@ -83,7 +83,7 @@ export const SCAM_CHECK: ScamCheckContent = {
     },
   },
   shareText: {
-    te: "ఆఫర్ మోసమో కాదో ఒక్క నిమిషంలో సరిచూసుకోండి. తెలియని గ్రూప్ ఆహ్వానం, గ్యారంటీ లాభాలు, విదేశీ నంబర్, కొత్త ట్రేడింగ్ యాప్, వ్యక్తిగత ఖాతాకు డబ్బు, తొందరపెట్టడం, RERA లేని ప్రీ-లాంచ్, ఉద్యోగానికి ముందే డబ్బు. ఒక్కటి ఉన్నా ఆగండి. ది వెల్త్ క్రియేటర్స్: wealthcreaters.com",
-    en: "Check any offer in one minute. Stranger's group invite, guaranteed profit, overseas number, new trading app, money to a personal account, pressure to hurry, pre-launch with no RERA number, money upfront for a job. One sign is enough to stop. The Wealth Creaters: wealthcreaters.com",
+    te: "ఆఫర్ మోసమో కాదో ఒక్క నిమిషంలో సరిచూసుకోండి. తెలియని గ్రూప్ ఆహ్వానం, గ్యారంటీ లాభాలు, విదేశీ నంబర్, కొత్త ట్రేడింగ్ యాప్, వ్యక్తిగత ఖాతాకు డబ్బు, తొందరపెట్టడం, RERA లేని ప్రీ-లాంచ్, ఉద్యోగానికి ముందే డబ్బు. ఒక్కటి ఉన్నా ఆగండి. ది వెల్త్ క్రియేటర్స్: thewealthcreaters.org",
+    en: "Check any offer in one minute. Stranger's group invite, guaranteed profit, overseas number, new trading app, money to a personal account, pressure to hurry, pre-launch with no RERA number, money upfront for a job. One sign is enough to stop. The Wealth Creaters: thewealthcreaters.org",
   },
 };

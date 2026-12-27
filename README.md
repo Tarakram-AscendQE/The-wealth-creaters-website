@@ -1,6 +1,6 @@
 # The Wealth Creaters website
 
-The website of The Wealth Creaters (wealthcreaters.com), in Telugu and English. It is built with React, TypeScript, and Tailwind CSS, and every page is written as plain HTML when it is built. A small Node.js server, `server.js`, serves the result on GoDaddy Node.js Hosting. There is no database.
+The website of The Wealth Creaters (thewealthcreaters.org), in Telugu and English. It is built with React, TypeScript, and Tailwind CSS, and every page is written as plain HTML when it is built. A small Node.js server, `server.js`, serves the result on GoDaddy Node.js Hosting. There is no database.
 
 - **Taking the site live, launch day, essays:** sections 1 to 6.
 - **Working on the code:** sections 7 to 9.
@@ -25,7 +25,7 @@ GoDaddy takes the code from this GitHub repository. On every deploy it installs 
    - `/#stage` (launch-event mode, section 3)
    - a made-up address such as `/nope` (the "page not found" page)
 4. Do the checklist in section 6.
-5. Connect the domain `wealthcreaters.com`, publish, and check that it opens over `https://`.
+5. Connect the domain `thewealthcreaters.org`, publish, and check that it opens over `https://`.
 
 **Change something later.** Commit the change to `main`; GoDaddy then deploys the new version. If the dashboard asks you to publish it, do so. Small changes, such as the settings in section 2, can be made on the GitHub website: open the file, press the pencil, and commit. Files cannot be edited on GoDaddy itself: every deploy builds the site again from the repository.
 
@@ -80,7 +80,7 @@ All settings are in one plain file, `public/assets/config.js`. Change it, commit
 
 **At the launch event (projector or big screen)**
 
-1. Open `https://wealthcreaters.com/#stage` and put the browser in full screen (F11).
+1. Open `https://thewealthcreaters.org/#stage` and put the browser in full screen (F11).
 2. The screen waits. Nothing starts by itself.
 3. The chief guest taps the gold button, or presses **Enter** or **Space**. The film plays with sound and then the site appears.
 4. Before starting, keys **1**, **2**, **3** switch between lamp, bell, and sunrise. **Esc** skips.
@@ -128,7 +128,7 @@ The form checks the name, a 10-digit Indian mobile number, the city, and the con
   "interest": "Stock markets",
   "language": "te",
   "consent": true,
-  "source": "wealthcreaters.com"
+  "source": "thewealthcreaters.org"
 }
 ```
 
