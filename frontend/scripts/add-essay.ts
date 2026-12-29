@@ -25,5 +25,5 @@ for (const file of files) {
   }
   const target = join(root, "src", "content", "essays", `${essay.slug}.json`);
   await writeFile(target, `${JSON.stringify(essay, null, 2)}\n`, "utf8");
-  console.log(`Added ${relative(root, target)}. Run npm run build to include it.`);
+  console.log(`Added ${relative(process.cwd(), target)}. Run npm run build to include it.`);
 }

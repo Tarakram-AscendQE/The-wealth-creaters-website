@@ -2,26 +2,22 @@
   "name": "wealth-creaters-website",
   "private": true,
   "version": "2.0.0",
-  "description": "The Wealth Creaters website: React, TypeScript, and Tailwind CSS, prerendered to static HTML.",
+  "description": "The Wealth Creaters website. The site is in frontend; backend is for later.",
   "type": "module",
-  "main": "server.js",
+  "main": "frontend/server.js",
   "engines": {
     "node": ">=22.22"
   },
   "scripts": {
-    "dev": "vite",
-    "start": "node server.js",
-    "build": "npm run build:client && npm run build:server && npm run prerender",
-    "build:client": "vite build --outDir dist/client",
-    "build:server": "vite build --ssr src/entry-server.tsx --outDir dist/server",
-    "prerender": "node scripts/prerender.ts",
-    "essay:add": "node scripts/add-essay.ts",
-    "typecheck": "tsc -b",
-    "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test": "vitest run",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build"
+    "dev": "npm run dev --prefix frontend --",
+    "start": "node frontend/server.js",
+    "build": "npm run build --prefix frontend",
+    "essay:add": "node frontend/scripts/add-essay.ts",
+    "typecheck": "npm run typecheck --prefix frontend",
+    "lint": "npm run lint --prefix frontend",
+    "format": "npm run format --prefix frontend",
+    "test": "npm run test --prefix frontend --",
+    "check": "npm run check --prefix frontend"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
