@@ -1,12 +1,12 @@
 # The Wealth Creaters website
 
-The website of The Wealth Creaters (thewealthcreaters.org), in Telugu and English. It is built with React, TypeScript, and Tailwind CSS, and every page is written as plain HTML when it is built. A small Node.js server, `frontend/server.js`, serves the result on GoDaddy Node.js Hosting. There is no database.
+The website of The Wealth Creaters (thewealthcreaters.org), in Telugu and English. It is built with React, TypeScript, and Tailwind CSS, and every page is written as plain HTML when it is built. A Node.js server in `backend/` serves the result on GoDaddy Node.js Hosting. The team writes and publishes essays in the studio, at `/studio/`; they are kept in a MySQL database.
 
-- `frontend/` is the website.
-- `backend/` is empty, for later.
+- `frontend/` is the website and the studio's screens.
+- `backend/` is the server: the website, the essays database, signing in, and pictures. See [backend/README.md](backend/README.md).
 - The top folder holds what GoDaddy reads: `package.json`, `package-lock.json`, and `.npmrc`. Run every command in this file from there, including `npm install` for a new package: GoDaddy installs only what the top `package.json` lists.
 
-- **Taking the site live, launch day, essays:** sections 1 to 6.
+- **Taking the site live, launch day, essays:** sections 1 to 6. Start with "Turn the studio on" in section 1.
 - **Working on the code:** sections 7 to 9.
 
 ---
@@ -15,21 +15,41 @@ The website of The Wealth Creaters (thewealthcreaters.org), in Telugu and Englis
 
 ### GoDaddy Node.js Hosting
 
-GoDaddy takes the code from this GitHub repository. On every deploy it installs the packages in `dependencies`, runs `npm run build`, then runs `npm start`, which serves `frontend/dist/site` on the port GoDaddy gives in `PORT`.
+GoDaddy takes the code from this GitHub repository. On every deploy it installs the packages in `dependencies`, runs `npm run build`, then runs `npm start`, which starts `backend/server.js` on the port GoDaddy gives in `PORT`.
 
 **Set it up once**
 
 1. In GoDaddy Node.js Hosting, create an app and connect it to this repository, branch `main`.
-2. If it asks, enter the build command `npm run build`, the start command `npm start`, and Node.js 22.22 or newer. No environment variables are needed.
+2. If it asks, enter the build command `npm run build`, the start command `npm start`, and Node.js 22.22 or newer. The website itself needs no environment variables; the studio does (below).
 3. Deploy, and open the address GoDaddy gives the app. Check that each of these loads:
    - `/` (home; before the launch moment it shows the countdown)
    - `/start-here/`, `/subjects/`, `/shows/`, `/our-word/`, `/events/` (the pages in the menu)
    - `/blog/` (essays)
+   - `/studio/` (the studio, once it is turned on)
    - `/blog/compose.html` (composer)
    - `/#stage` (launch-event mode, section 3)
    - a made-up address such as `/nope` (the "page not found" page)
 4. Do the checklist in section 6.
 5. Connect the domain `thewealthcreaters.org`, publish, and check that it opens over `https://`.
+
+**Turn the studio on**
+
+Without a database the website works, shows the essays kept in this repository, and nobody can sign in to the studio. To turn it on:
+
+1. In GoDaddy, add a managed MySQL database to the app.
+2. In the app's environment variables, set the names below. If GoDaddy fills in the `DB_` ones itself, only check that they are there.
+
+   | Name                                                      | Value                                                                                                                                                          |
+   | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | The database's details. Use a database that no other website uses.                                                                                             |
+   | `DB_SSL`                                                  | Only if the log asks for it (see below).                                                                                                                       |
+   | `JWT_SECRET`                                              | A long random text that nobody knows. To make one: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. Changing it signs everyone out. |
+   | `STUDIO_ADMIN_USERNAME`, `STUDIO_ADMIN_PASSWORD`          | The first studio account. The password needs at least 12 characters.                                                                                           |
+
+3. Deploy again. The server makes its tables and copies the repository's essays into the database. The log then says "The essays database is ready." If it says that the database asks for an encrypted connection, set `DB_SSL` to `verify` and deploy again. If the log then complains about the certificate, ask GoDaddy for the database's CA certificate and put it in `DB_SSL_CA`. Only if they have none, and the database can be reached from GoDaddy's own network alone, use `unverified` instead of `verify`.
+4. Sign in at `/studio/`.
+
+Never write these values in this repository: it is public. Ask GoDaddy how the database is backed up, because the essays written in the studio are only there.
 
 **Change something later.** Commit the change to `main`; GoDaddy then deploys the new version. If the dashboard asks you to publish it, do so. Small changes, such as the settings in section 2, can be made on the GitHub website: open the file, press the pencil, and commit. Files cannot be edited on GoDaddy itself: every deploy builds the site again from the repository.
 
@@ -43,11 +63,11 @@ npm ci --omit=dev && npm run build && npm start
 
 ### Any other host
 
-A host that runs Node.js works the same way. For a host that only serves files, run `npm ci` and `npm run build`, then upload the **contents** of `frontend/dist/site/` to the web root. Set it to answer unknown addresses with `/404.html`, and to send `Cache-Control: no-cache` for `.html` files, `config.js`, `posts.js`, `app.js`, and `app.css`, whose names never change. If the host keeps `.js` and `.css` files longer than that, visitors still get the current ones: every page loads them at an address that changes when the file does. That address is made by the build, so on such a host a settings change needs a build and a deploy, not just a new `config.js`.
+A host that runs Node.js works the same way. For a host that only serves files, there is no studio: run `npm ci` and `npm run build`, then upload the **contents** of `frontend/dist/site/` to the web root. Set it to answer unknown addresses with `/404.html`, and to send `Cache-Control: no-cache` for `.html` files, `config.js`, `posts.js`, `app.js`, and `app.css`, whose names never change. If the host keeps `.js` and `.css` files longer than that, visitors still get the current ones: every page loads them at an address that changes when the file does. That address is made by the build, so on such a host a settings change needs a build and a deploy, not just a new `config.js`.
 
 ### What visitors' browsers load
 
-The pages load three font families from Google Fonts, and nothing else from outside. There are no cookies and no analytics. The browser remembers a few things on the person's own device only: the chosen language, that the launch film has been seen, and (in the composer) the author name last used.
+The pages load three font families from Google Fonts, and nothing else from outside. There are no cookies and no analytics. The browser remembers a few things on the person's own device only: the chosen language, that the launch film has been seen, and (in the composer and the studio) the author name last used. The studio also remembers who is signed in, until the browser tab is closed.
 
 ## 2. Settings: `assets/config.js`
 
@@ -101,24 +121,22 @@ Essays are written in Telugu. Each page also carries an English translation; the
 
 **To publish an essay**
 
-1. Open `/blog/compose.html` on the site.
-2. Paste the Telugu title and essay, and the English title and translation, and choose the subject. Leave a blank line between paragraphs. Start a line with `##` for a sub-heading and with `>` for a pull-quote.
-3. Press **Create the files** and download the essay page, for example `gold-and-chits.html`.
-4. In a copy of this repository, add the essay, then commit and push to `main`:
+1. Open `/studio/` on the site and sign in. The address is not linked from the website.
+2. Press **New essay**. Write or paste the Telugu title and essay, then press **English** and do the same with the translation. The translation can be added later.
+3. Choose the subject, the date and, if there is one, a cover picture. The cover shows at the top of the essay, in the list of essays, and when the link is shared. Pictures are made smaller before they are uploaded.
+4. Press **Preview** to see the essay as readers will, and then **Publish**. It is on the website straight away: on its own page, the Essays page, the home page (the three newest), and in `sitemap.xml`.
 
-   ```bash
-   npm run essay:add -- ~/Downloads/gold-and-chits.html
-   ```
+In the list of essays, **Edit** changes an essay and the red bin deletes it, with its pictures. Deleting cannot be undone. Changing the page name of an essay breaks the links that people have already shared.
 
-The deploy writes the essay's page, adds it to the Essays page and to `sitemap.xml`, and shows the three newest essays on the home page. Adding an essay with the same page name replaces it, which is how a translation is added later.
+**More studio accounts.** With a terminal that reaches the database, run `npm run admin:create -- <username>`; it asks for a password. The same command gives an existing account a new password. On GoDaddy, change `STUDIO_ADMIN_USERNAME` and `STUDIO_ADMIN_PASSWORD` and restart the app: the earlier account stays.
 
-The composer also makes an updated `posts.js` and says to upload both files into the `blog` folder. That is for hosts that only serve files; on GoDaddy, use step 4 instead.
+**The subject filter and search.** The Essays page has a button for each subject that has at least one essay: stock markets, personal finance, real estate, careers. Each choice has its own address, for example `/blog/?subject=real-estate`. The search looks in titles, summaries, authors and subjects, in both languages. The list shows six essays at a time.
 
-**The subject filter.** The Essays page has a button for each subject that has at least one essay: stock markets, personal finance, real estate, careers. A button appears by itself with the first essay on that subject. Each choice has its own address, for example `/blog/?subject=real-estate`. To move an essay to another subject, change `"subject"` in its `.json` file; the names are in `frontend/src/constants/subjects.ts`.
+**The essays in this repository** (`frontend/src/content/essays/`) are what the website shows without a database. The server copies each one into the database once. After that the studio's version counts: changing or deleting the file no longer changes the website.
 
-**To remove an essay:** delete its `.json` file from `frontend/src/content/essays/`, commit, and push.
+**Without the studio.** The earlier way still works, for a host without a database: `/blog/compose.html` makes the essay's page as a file, `npm run essay:add -- ~/Downloads/gold-and-chits.html` adds it to the repository, and the next deploy publishes it.
 
-**The sample essay.** `why-we-give-no-tips` is a sample. Either approve it as TWC's own opening piece by deleting the line `"sample": true` from `frontend/src/content/essays/why-we-give-no-tips.json` (and the comma before it, if it is the last line), or remove it as described above.
+**The sample essay.** `why-we-give-no-tips` is a sample. Open it in the studio and save it to approve it as TWC's own opening piece, or delete it there.
 
 ## 5. Event-interest form
 
@@ -166,24 +184,34 @@ You need Node.js 22.22 or newer.
 npm ci               # install
 npm run dev          # development server at http://localhost:5173
 npm run build        # build into frontend/dist/site
-npm start            # serve the built site as GoDaddy does, at http://localhost:3000
-npm run check        # formatting, lint, types, unit tests, build
+npm start            # run the server as GoDaddy does, at http://localhost:5000
+npm run check        # formatting, lint, types, unit tests and build, for both folders
 ```
 
-| Folder                                                                                          | What is in it                                                                                                                                          |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `frontend/public/`                                                                              | Files copied as they are: `assets/config.js`, pictures, `robots.txt`                                                                                   |
-| `frontend/src/pages/`, `frontend/src/layouts/`, `frontend/src/routes/`                          | One component per page, the shared frame around them, and addresses with their titles and descriptions                                                 |
-| `frontend/src/components/`                                                                      | `common`, `layout`, `icons`, and one folder per page or area: `home`, `start`, `subjects`, `shows`, `essays`, `pledge`, `events`, `composer`, `launch` |
-| `frontend/src/content/`                                                                         | **All the words**, apart from the code. Each text is a pair: `{ te: "…", en: "…" }`                                                                    |
-| `frontend/src/hooks/`                                                                           | State and browser behavior used by components                                                                                                          |
-| `frontend/src/services/`                                                                        | Logic without React: launch film, essays, composer output, form, language, storage                                                                     |
-| `frontend/src/utils/`, `frontend/src/constants/`, `frontend/src/types/`, `frontend/src/config/` | Small pure functions, fixed values, types, and the reading of `config.js`                                                                              |
-| `frontend/src/boot/startup.ts`                                                                  | A short script placed in the page head. It sets the language and the countdown before anything is painted                                              |
-| `frontend/src/styles/index.css`                                                                 | Tailwind theme (colors, fonts, breakpoints), base styles, and film animations                                                                          |
-| `frontend/server.js`, `frontend/server/`                                                        | The Node.js server used on GoDaddy                                                                                                                     |
-| `frontend/scripts/`                                                                             | Prerendering and `essay:add`                                                                                                                           |
-| `frontend/tests/`                                                                               | Unit tests                                                                                                                                             |
+**With the studio.** Copy `backend/.env.example` to `backend/.env` and fill in `DB_PASSWORD` and `JWT_SECRET`. Then, with [Docker](https://docs.docker.com/get-docker/) installed:
+
+```bash
+npm run db:start                  # a MySQL database on this computer (npm run db:stop stops it and keeps the essays)
+npm run build                     # the server writes essay pages with the built website
+npm run admin:create -- myname    # the first studio account; asks for a password
+npm run dev:backend               # the server, at http://localhost:5000
+npm run dev                       # in a second terminal: http://localhost:5173/studio/
+```
+
+| Folder                                                                                          | What is in it                                                                                                                                                    |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend/public/`                                                                              | Files copied as they are: `assets/config.js`, pictures, `robots.txt`                                                                                             |
+| `frontend/src/pages/`, `frontend/src/layouts/`, `frontend/src/routes/`                          | One component per page, the shared frame around them, and addresses with their titles and descriptions                                                           |
+| `frontend/src/components/`                                                                      | `common`, `layout`, `icons`, and one folder per page or area: `home`, `start`, `subjects`, `shows`, `essays`, `pledge`, `events`, `composer`, `studio`, `launch` |
+| `frontend/src/content/`                                                                         | **All the words**, apart from the code. Each text is a pair: `{ te: "…", en: "…" }`                                                                              |
+| `frontend/src/hooks/`                                                                           | State and browser behavior used by components                                                                                                                    |
+| `frontend/src/services/`                                                                        | Logic without React: launch film, essays, composer output, form, language, storage                                                                               |
+| `frontend/src/utils/`, `frontend/src/constants/`, `frontend/src/types/`, `frontend/src/config/` | Small pure functions, fixed values, types, and the reading of `config.js`                                                                                        |
+| `frontend/src/boot/startup.ts`                                                                  | A short script placed in the page head. It sets the language and the countdown before anything is painted                                                        |
+| `frontend/src/styles/index.css`                                                                 | Tailwind theme (colors, fonts, breakpoints), base styles, and film animations                                                                                    |
+| `backend/`                                                                                      | The server; its folders are described in [backend/README.md](backend/README.md)                                                                                  |
+| `frontend/scripts/`                                                                             | Prerendering and `essay:add`                                                                                                                                     |
+| `frontend/tests/`                                                                               | Unit tests                                                                                                                                                       |
 
 **Changing the words.** Edit the files in `frontend/src/content/`, always both languages. There is a folder for each page, with one file per section. The menu's labels are in `site.ts`; the links from page to page are in `pageLinks.ts`.
 
@@ -191,6 +219,8 @@ npm run check        # formatting, lint, types, unit tests, build
 
 - **Every page is written as HTML at build time**, then React takes over in the browser. The first render must match that HTML, so read anything only the browser knows (settings, date, storage) through `useClientValue`.
 - **Both languages are in the page**, and CSS shows one of them. Use `<Bilingual>` for text, and `useLanguage()` only where a single string is needed, such as a label.
+- **An essay's text has one renderer,** `frontend/src/components/essays/EssayBody.tsx`. The page and the studio's editor take their look from `essayText.ts` beside it. A new kind of formatting has to be added there, in the editor (`frontend/src/components/studio/textEditor.ts`), and in the backend's list of what it accepts (`backend/src/services/document.ts`).
+- **The editor is loaded only by the studio,** so readers never download it. Keep imports from `components/studio` out of other pages.
 - **The app's script and style are named after their content,** for example `app-DuXHs4c2.js`, so that a returning visitor never runs an old one. `app.js` and `app.css` are also written, with names that never change: essay pages made by the composer point to them and must survive a rebuild.
 - **To add a page:** add its address to `ROUTES` in `frontend/src/constants/routes.ts` (and to `SECTION_PAGES` there, if the countdown and launch film should cover it as they cover the home page), its component in `frontend/src/routes/AppRoutes.tsx`, and its title and description to `PUBLIC_PAGES` in `frontend/src/routes/pageMeta.ts`, which also puts it in the sitemap. For the menu, add it to `NAVIGATION` in `frontend/src/content/site.ts`.
 - **Old links keep working.** The start, subjects, shows, promises, scam check, calculator, and events sections used to be on the home page. `MOVED_SECTIONS` in `frontend/src/constants/routes.ts` sends their old addresses, such as `/#scam-check`, to the right page.
@@ -201,6 +231,7 @@ This site replaced a hand-written HTML, CSS, and JavaScript site. It keeps the s
 
 - Each option in the menu has a page of its own, with more on it. The original showed them all as sections of the home page. On phones and tablets a Menu button in the bottom bar opens the same menu.
 - On the countdown and the film, the language switch marks the language in use. The original always marked Telugu.
+- Essays can have a cover picture, more kinds of formatting, a search, and links to read next, and the team publishes them in the studio.
 - There is a "page not found" page and a message if a page fails to load.
 - Essay pages name their own address as the canonical one for search engines.
 
@@ -209,4 +240,5 @@ This site replaced a hand-written HTML, CSS, and JavaScript site. It keeps the s
 - **One address for both languages.** The switch happens in the browser. Search engines will mainly index the Telugu text. Separate English addresses are a later improvement.
 - **Hero picture.** `frontend/public/assets/hero-elephant.jpg` was enlarged from a 1600-pixel banner and is slightly soft on large screens. Replace it with a crop of the original artwork (same shape, about 1456 × 530 or larger) under the same name.
 - **Sharing picture.** `frontend/public/assets/og-image.jpg` is what WhatsApp and social apps show when a link is shared. Replace it under the same name if a better one exists.
-- **The composer makes files; it does not upload them.** Someone who works with this repository must add the essay (section 4).
+- **Essays are published at once.** The studio has no drafts and no scheduling: keep an unfinished essay in a document until it is ready. A date in the future does not hold an essay back.
+- **Every studio account can do everything,** including deleting. There is one kind of account.

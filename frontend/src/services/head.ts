@@ -24,7 +24,10 @@ export function headTags(meta: PageMeta, siteUrl: string): HeadTag[] {
     { tag: "meta", attrs: { property: "og:title", content: meta.ogTitle ?? meta.title } },
     { tag: "meta", attrs: { property: "og:description", content: meta.ogDescription ?? description } },
     { tag: "meta", attrs: { property: "og:url", content: url } },
-    { tag: "meta", attrs: { property: "og:image", content: siteUrl + PUBLIC_FILES.ogImage } },
+    {
+      tag: "meta",
+      attrs: { property: "og:image", content: new URL(meta.image ?? PUBLIC_FILES.ogImage, siteUrl).href },
+    },
     { tag: "meta", attrs: { property: "og:locale", content: "te_IN" } },
   );
   if (meta.publishedTime) {

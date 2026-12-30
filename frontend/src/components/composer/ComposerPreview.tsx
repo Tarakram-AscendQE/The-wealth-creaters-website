@@ -1,11 +1,11 @@
-import { EssayBody, type EssayBodyStyles } from "@/components/essays/EssayBody";
+import { EssayBody } from "@/components/essays/EssayBody";
+import type { EssayTextStyles } from "@/components/essays/essayText";
 import type { Essay } from "@/types/essay";
 
-const BODY: EssayBodyStyles = {
+const BODY: EssayTextStyles = {
   paragraph: "mt-[.9em]",
   heading: "mt-[1.3em] font-telugu text-[1.25rem] text-ink",
   quote: "mt-[1em] border-l-4 border-bronze pl-4 font-bold",
-  quoteText: "mt-[.9em]",
 };
 
 /** Both languages of a new essay, one under the other. */

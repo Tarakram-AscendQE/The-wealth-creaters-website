@@ -5,10 +5,13 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { pagePlugin } from "./scripts/lib/pagePlugin.ts";
 
+/** The backend during development (npm run dev:backend). */
+const backend = process.env.BACKEND_URL ?? "http://localhost:5000";
+
 const alias = { "@": fileURLToPath(new URL("./src", import.meta.url)) };
 
 export default defineConfig(({ isSsrBuild }) => ({
-  plugins: [react(), tailwindcss(), pagePlugin(alias)],
+  plugins: [react(), tailwindcss(), pagePlugin(alias, backend)],
   resolve: { alias },
   define: { "import.meta.env.BUILD_YEAR": new Date().getFullYear() },
   build: {
@@ -35,7 +38,7 @@ export default defineConfig(({ isSsrBuild }) => ({
           },
         }),
   },
-  server: { port: 5173 },
+  server: { port: 5173, proxy: { "/api": backend, "/uploads": backend } },
   test: {
     include: ["tests/**/*.test.{ts,tsx}"],
     environment: "node",

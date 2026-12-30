@@ -1,0 +1,21 @@
+{
+  "name": "wealth-creaters-backend",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Serves the website, the essays API, and the essay pages.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "db:start": "docker compose up --detach --wait",
+    "db:stop": "docker compose down",
+    "admin:create": "node src/scripts/createAdmin.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test"
+  }
+}

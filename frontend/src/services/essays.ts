@@ -1,12 +1,13 @@
 /**
- * Essays in the browser. The list comes from blog/posts.js and each essay from its own page, so an
- * essay uploaded from the composer appears without rebuilding the site.
+ * Essays in the browser. The list comes from blog/posts.js and each essay from its own page. The server writes both from
+ * the database, so an essay published in the studio appears without rebuilding the site.
  */
 import { ESSAY_DATA_ID } from "@/constants/dom";
 import { essayPath } from "@/constants/routes";
-import { isSubjectId, SUBJECT_IDS, type SubjectId } from "@/constants/subjects";
+import { isSubjectId, SUBJECT_IDS, SUBJECT_NAMES, type SubjectId } from "@/constants/subjects";
 import type { Localized } from "@/types/content";
 import type { Essay, EssaySummary } from "@/types/essay";
+import { hasText, readEssayText, safeImage } from "@/utils/essayDocument";
 
 type Fields = Readonly<Record<string, unknown>>;
 
@@ -20,6 +21,7 @@ function localized(value: unknown): Localized {
 /** posts.js can be edited by hand, so entries are checked; one without a page name is left out. */
 export function readSummary(value: unknown): EssaySummary | null {
   if (!isFields(value) || typeof value.slug !== "string" || !value.slug) return null;
+  const cover = safeImage(value.cover);
   return {
     slug: value.slug,
     date: typeof value.date === "string" ? value.date : "",
@@ -29,18 +31,41 @@ export function readSummary(value: unknown): EssaySummary | null {
     ...(isSubjectId(value.subject) ? { subject: value.subject } : {}),
     minutes: typeof value.minutes === "number" && value.minutes > 0 ? value.minutes : 1,
     ...(value.sample ? { sample: true } : {}),
+    ...(cover ? { cover } : {}),
   };
 }
 
 export function readEssay(value: unknown): Essay | null {
   const summary = readSummary(value);
   if (!summary || !isFields(value)) return null;
-  const body = localized(value.body);
-  return body.te ? { ...summary, body } : null;
+  const { te, en } = isFields(value.body) ? value.body : {};
+  const body = { te: readEssayText(te), en: readEssayText(en) };
+  return hasText(body.te) ? { ...summary, body } : null;
 }
 
 export function newestFirst<T extends EssaySummary>(essays: readonly T[]): T[] {
   return [...essays].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** Up to three other essays to read next: on the same subject first, and then the newest. */
+export function relatedEssays(essay: EssaySummary, all: readonly EssaySummary[]): EssaySummary[] {
+  const others = newestFirst(all.filter(({ slug }) => slug !== essay.slug));
+  const sameSubject = others.filter(({ subject }) => subject !== undefined && subject === essay.subject);
+  return [...new Set([...sameSubject, ...others])].slice(0, 3);
+}
+
+/** The essays whose title, summary, subject or author has every word that was typed, in either language. */
+export function searchEssays(essays: readonly EssaySummary[], typed: string): readonly EssaySummary[] {
+  const words = typed.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return essays;
+  return essays.filter(({ title, summary, author, subject }) => {
+    const subjectName = subject ? SUBJECT_NAMES[subject] : { te: "", en: "" };
+    const text = [title, summary, author, subjectName]
+      .map(({ te, en }) => `${te} ${en}`)
+      .join(" ")
+      .toLocaleLowerCase();
+    return words.every((word) => text.includes(word));
+  });
 }
 
 /** The subjects that have at least one essay, in the site's order. */

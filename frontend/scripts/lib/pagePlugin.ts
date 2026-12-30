@@ -2,7 +2,8 @@
  * Completes index.html:
  *   - inlines src/boot/startup.ts in the head, bundled as one small classic script;
  *   - on the development server, provides what the build writes as files: the essay list, and each
- *     essay's data inside its own page.
+ *     essay's data inside its own page. They come from the backend when it is running, and from the repository
+ *     when it is not.
  */
 import { join } from "node:path";
 import { build, type AliasOptions, type Plugin, type ViteDevServer } from "vite";
@@ -11,11 +12,24 @@ interface EssaysModule {
   findEssay(pathname: string): unknown;
   renderPostsFile(): string;
   renderEssayData(essay: unknown): string;
+  /** The same two from the backend's essays. */
+  renderBlogList(blogs: unknown): string;
+  renderBlogData(blog: unknown): string;
+}
+
+/** What the backend's API has at an address, or undefined when the backend is not running or has no such thing. */
+async function fromBackend(backend: string, path: string): Promise<unknown> {
+  try {
+    const response = await fetch(new URL(path, backend), { signal: AbortSignal.timeout(3000) });
+    return response.ok ? ((await response.json()) as { data?: unknown }).data : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 const PLACEHOLDER = { startup: "<!--startup-->", data: "<!--app-data-->" } as const;
 
-export function pagePlugin(alias: AliasOptions): Plugin {
+export function pagePlugin(alias: AliasOptions, backend: string): Plugin {
   let root = process.cwd();
   let startup: Promise<string> | undefined;
 
@@ -48,9 +62,9 @@ export function pagePlugin(alias: AliasOptions): Plugin {
     },
     configureServer(server) {
       server.middlewares.use("/blog/posts.js", (_request, response, next) => {
-        essays(server).then((module) => {
+        Promise.all([essays(server), fromBackend(backend, "/api/blogs")]).then(([module, blogs]) => {
           response.setHeader("Content-Type", "text/javascript; charset=utf-8");
-          response.end(module.renderPostsFile());
+          response.end(blogs ? module.renderBlogList(blogs) : module.renderPostsFile());
         }, next);
       });
     },
@@ -63,8 +77,12 @@ export function pagePlugin(alias: AliasOptions): Plugin {
         let page = html.replace(PLACEHOLDER.startup, () => script);
         if (server && originalUrl) {
           const module = await essays(server);
-          const essay = module.findEssay(new URL(originalUrl, "http://localhost").pathname);
-          if (essay) page = page.replace(PLACEHOLDER.data, () => module.renderEssayData(essay));
+          const { pathname } = new URL(originalUrl, "http://localhost");
+          const slug = /^\/blog\/([\w-]+)\.html$/.exec(pathname)?.[1];
+          const blog = slug && (await fromBackend(backend, `/api/blogs/${slug}`));
+          const essay = module.findEssay(pathname);
+          const data = blog ? module.renderBlogData(blog) : essay ? module.renderEssayData(essay) : "";
+          page = page.replace(PLACEHOLDER.data, () => data);
         }
         return page;
       },

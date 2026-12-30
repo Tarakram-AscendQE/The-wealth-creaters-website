@@ -2,8 +2,8 @@ import { useState } from "react";
 import { STORAGE_KEYS } from "@/constants/dom";
 import { createEssayFiles, DEFAULT_AUTHOR, draftProblem, type EssayDraft, type EssayFiles } from "@/services/composer";
 import { getPublishedEssays } from "@/services/essays";
-import { readStored, store } from "@/services/storage";
-import type { Localized } from "@/types/content";
+import { savedAuthor } from "@/services/savedAuthor";
+import { store } from "@/services/storage";
 import { todayIso } from "@/utils/date";
 import { slugify } from "@/utils/essayMarkup";
 
@@ -20,18 +20,6 @@ export const EMPTY_DRAFT: EssayDraft = {
   summaryTe: "",
   summaryEn: "",
 };
-
-/** The author name last used on this device, or null. */
-function savedAuthor(): Localized | null {
-  try {
-    const saved: unknown = JSON.parse(readStored(STORAGE_KEYS.author) ?? "null");
-    if (typeof saved !== "object" || saved === null) return null;
-    const { te, en } = saved as Partial<Record<keyof Localized, unknown>>;
-    return typeof te === "string" && typeof en === "string" ? { te, en } : null;
-  } catch {
-    return null;
-  }
-}
 
 /** A new draft: dated today, by the last author. */
 export function startDraft(): EssayDraft {

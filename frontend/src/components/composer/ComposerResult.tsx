@@ -1,10 +1,11 @@
 import { useRef, type ReactNode, type RefObject } from "react";
 import { buttonStyles } from "@/components/common/buttonStyles";
+import { TEXT_BOX } from "@/components/common/controlStyles";
 import type { EssayFiles } from "@/services/composer";
 import { copyFrom, downloadText } from "@/services/fileExport";
 import { cn } from "@/utils/cn";
 import { ComposerPreview } from "./ComposerPreview";
-import { HEADING, TEXT_BOX } from "./styles";
+import { HEADING } from "./styles";
 
 interface ComposerResultProps {
   readonly files: EssayFiles;

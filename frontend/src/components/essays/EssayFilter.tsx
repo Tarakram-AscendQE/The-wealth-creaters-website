@@ -16,7 +16,7 @@ interface EssayFilterProps {
 export function EssayFilter({ subjects, selected, count, onChoose }: EssayFilterProps) {
   const label = useId();
   return (
-    <div role="group" aria-labelledby={label} className="mt-[18px] flex flex-wrap items-center gap-2">
+    <div role="group" aria-labelledby={label} className="flex flex-wrap items-center gap-2">
       <span id={label} className="mr-1.5 text-[0.95rem] text-mist upto-700:w-full">
         <Bilingual text={ESSAY_FILTER.label} />
       </span>

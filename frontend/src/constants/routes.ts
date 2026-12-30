@@ -10,6 +10,7 @@ export const ROUTES = {
   pledge: "/our-word/",
   events: "/events/",
   composer: "/blog/compose.html",
+  studio: "/studio/",
   notFound: "/404.html",
 } as const;
 
@@ -17,7 +18,7 @@ export const ROUTES = {
 const SECTION_PAGES: readonly string[] = [ROUTES.start, ROUTES.subjects, ROUTES.shows, ROUTES.pledge, ROUTES.events];
 
 /** Addresses that are folders, and so end in a slash. */
-const FOLDERS: readonly string[] = [...SECTION_PAGES, ROUTES.essays];
+const FOLDERS: readonly string[] = [...SECTION_PAGES, ROUTES.essays, ROUTES.studio];
 
 /** Sections that links point to, by the page they are on. */
 export const SECTIONS = {
@@ -79,6 +80,12 @@ export function isHome(pathname: string): boolean {
 /** True on a page and on everything inside it, such as an essay inside the essays page. */
 export function isWithin(pathname: string, page: string): boolean {
   return normalizePath(pathname).startsWith(page);
+}
+
+/** The team's own tools: in English only, and not linked from the site. */
+export function isTeamTool(pathname: string): boolean {
+  const path = normalizePath(pathname);
+  return path === ROUTES.composer || path === ROUTES.studio;
 }
 
 /** The home page and the pages that were its sections: the countdown and the launch film cover these. */

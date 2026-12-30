@@ -20,8 +20,12 @@ export function downloadText(name: string, text: string): boolean {
 /** Selects the text of a box and copies it. The text stays selected, to be copied by hand if this fails. */
 export async function copyFrom(box: HTMLTextAreaElement): Promise<boolean> {
   box.select();
+  return copyText(box.value);
+}
+
+export async function copyText(text: string): Promise<boolean> {
   try {
-    await navigator.clipboard.writeText(box.value);
+    await navigator.clipboard.writeText(text);
     return true;
   } catch {
     return false;

@@ -6,8 +6,8 @@ import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router";
 import App from "@/App";
-import { ROUTES } from "@/constants/routes";
-import { COMPOSER_META, essayMeta, NOT_FOUND_META, PUBLIC_PAGES } from "@/routes/pageMeta";
+import { isTeamTool } from "@/constants/routes";
+import { COMPOSER_META, essayMeta, NOT_FOUND_META, PUBLIC_PAGES, STUDIO_META } from "@/routes/pageMeta";
 import type { Essay } from "@/types/essay";
 import type { PageMeta } from "@/types/seo";
 import { essayDataScript } from "./essayFiles";
@@ -26,7 +26,7 @@ const SLOTS = {
   root: '<div id="root">',
 } as const;
 
-export const STATIC_PAGES: readonly PageMeta[] = [...PUBLIC_PAGES, COMPOSER_META, NOT_FOUND_META];
+export const STATIC_PAGES: readonly PageMeta[] = [...PUBLIC_PAGES, COMPOSER_META, STUDIO_META, NOT_FOUND_META];
 
 export function isPageTemplate(html: string): boolean {
   return Object.values(SLOTS).every((slot) => html.includes(slot));
@@ -42,7 +42,7 @@ function fill(template: string, meta: PageMeta, siteUrl: string, essay: Essay | 
   );
   // Replacements are functions so that "$" in the content is never read as a pattern.
   return template
-    .replace(TELUGU_PAGE, () => (meta.path === ROUTES.composer ? ENGLISH_PAGE : TELUGU_PAGE))
+    .replace(TELUGU_PAGE, () => (isTeamTool(meta.path) ? ENGLISH_PAGE : TELUGU_PAGE))
     .replace(SLOTS.head, () => renderHeadHtml(headTags(meta, siteUrl)))
     .replace(SLOTS.root, () => `<div id="root" data-page="${meta.path}">`)
     .replace(SLOTS.html, () => content)

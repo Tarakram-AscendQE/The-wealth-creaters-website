@@ -5,6 +5,7 @@ import { draftProblem, essayFromDraft, type EssayDraft } from "@/services/compos
 import { postsFile, toSummary } from "@/services/essayFiles";
 import { newestFirst, readEssay, readSummary, subjectsOf } from "@/services/essays";
 import { EMPTY_DRAFT } from "@/hooks/useEssayComposer";
+import { plainText, toDocument } from "@/utils/essayDocument";
 import { parseEssay, readingMinutes, slugify, summarize } from "@/utils/essayMarkup";
 
 const draft: EssayDraft = {
@@ -71,8 +72,9 @@ describe("the essay list", () => {
   it("files every essay kept with the site under a subject, with its reading time and an English translation", () => {
     for (const essay of ESSAYS) {
       expect(essay.subject, essay.slug).toBeDefined();
-      expect(essay.minutes, essay.slug).toBe(readingMinutes(essay.body.te));
-      expect(parseEssay(essay.body.en), essay.slug).toHaveLength(parseEssay(essay.body.te).length);
+      const { te, en } = essay.body;
+      expect(essay.minutes, essay.slug).toBe(readingMinutes(plainText(toDocument(te))));
+      expect(toDocument(en).content, essay.slug).toHaveLength(toDocument(te).content?.length ?? 0);
     }
   });
 

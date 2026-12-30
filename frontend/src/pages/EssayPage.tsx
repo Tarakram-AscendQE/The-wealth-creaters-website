@@ -5,13 +5,17 @@ import { buttonStyles } from "@/components/common/buttonStyles";
 import { SampleTag } from "@/components/common/SampleTag";
 import { SiteLink } from "@/components/common/SiteLink";
 import { EssayArticle } from "@/components/essays/EssayArticle";
+import { EssayCover, EssaySheet } from "@/components/essays/EssaySheet";
+import { RelatedEssays } from "@/components/essays/RelatedEssays";
 import { essaySlugOf, ROUTES } from "@/constants/routes";
 import { ESSAY_PAGE } from "@/content/essayPages";
 import { useClientValue } from "@/hooks/useClientValue";
 import { useDocumentHead } from "@/hooks/useDocumentHead";
 import { useEssay } from "@/hooks/useEssay";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useToast } from "@/hooks/useToast";
 import { essayMeta } from "@/routes/pageMeta";
+import { copyText } from "@/services/fileExport";
 import { whatsappShareUrl } from "@/services/whatsapp";
 import type { Essay } from "@/types/essay";
 import NotFoundPage from "./NotFoundPage";
@@ -33,24 +37,25 @@ function EssayView({ essay }: { readonly essay: Essay }) {
   useDocumentHead(useMemo(() => essayMeta(essay, language), [essay, language]));
 
   return (
-    <div className="bg-paper pt-[clamp(30px,5vw,64px)] pb-[clamp(48px,7vw,88px)] text-ink [--tone-focus:var(--color-ink)]">
-      <div className="mx-auto w-[min(1180px,100%-40px)] max-w-[720px]">
-        <p className="mb-[22px] text-[0.95rem]">
-          <SiteLink href={ROUTES.essays} className="font-semibold text-umber underline-offset-3">
-            <Bilingual text={ESSAY_PAGE.back} />
-          </SiteLink>
-        </p>
-        {essay.sample ? <SampleTag text={ESSAY_PAGE.sample} onPaper className="mb-3.5" /> : null}
-        <EssayArticle essay={essay} language="te" />
-        <EssayArticle essay={essay} language="en" />
-        <p className="mt-[38px] flex flex-wrap gap-3">
-          <ShareLink title={essay.title[language] || essay.title.te} />
-        </p>
-        <p className="mt-[26px] border-t border-ink-rule pt-4 text-[0.88rem] text-slate">
-          <Bilingual text={ESSAY_PAGE.disclaimer} />
-        </p>
-      </div>
-    </div>
+    <EssaySheet>
+      <p className="mb-[22px] text-[0.95rem]">
+        <SiteLink href={ROUTES.essays} className="font-semibold text-umber underline-offset-3">
+          <Bilingual text={ESSAY_PAGE.back} />
+        </SiteLink>
+      </p>
+      <EssayCover address={essay.cover} />
+      {essay.sample ? <SampleTag text={ESSAY_PAGE.sample} onPaper className="mb-3.5" /> : null}
+      <EssayArticle essay={essay} language="te" className="te-only" />
+      <EssayArticle essay={essay} language="en" className="en-only" />
+      <p className="mt-[38px] flex flex-wrap gap-3">
+        <ShareLink title={essay.title[language] || essay.title.te} />
+        <CopyLink />
+      </p>
+      <p className="mt-[26px] border-t border-ink-rule pt-4 text-[0.88rem] text-slate">
+        <Bilingual text={ESSAY_PAGE.disclaimer} />
+      </p>
+      <RelatedEssays essay={essay} />
+    </EssaySheet>
   );
 }
 
@@ -67,5 +72,25 @@ function ShareLink({ title }: { readonly title: string }) {
     >
       <Bilingual text={ESSAY_PAGE.share} />
     </a>
+  );
+}
+
+function CopyLink() {
+  const showToast = useToast();
+  const language = useLanguage();
+  const copy = async () => {
+    const copied = await copyText(currentAddress());
+    showToast((copied ? ESSAY_PAGE.copied : ESSAY_PAGE.copyFailed)[language]);
+  };
+  return (
+    <button
+      type="button"
+      className={buttonStyles("paper")}
+      onClick={() => {
+        void copy();
+      }}
+    >
+      <Bilingual text={ESSAY_PAGE.copy} />
+    </button>
   );
 }

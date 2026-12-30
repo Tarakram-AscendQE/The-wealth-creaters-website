@@ -11,11 +11,12 @@ import NotFoundPage from "@/pages/NotFoundPage";
 import OurWordPage from "@/pages/OurWordPage";
 import ShowsPage from "@/pages/ShowsPage";
 import StartHerePage from "@/pages/StartHerePage";
+import StudioPage from "@/pages/StudioPage";
 import SubjectsPage from "@/pages/SubjectsPage";
 
 /*
   Pages are bundled together rather than loaded on demand: every page is prerendered to HTML, the
-  whole site's script is small, and this keeps hydration simple and instant.
+  whole site's script is small, and this keeps hydration simple and instant. The studio loads its editor itself.
 */
 /** A page at its own address, which some hosts also spell with index.html. */
 function page(path: string, element: ReactElement): RouteObject[] {
@@ -26,8 +27,9 @@ function page(path: string, element: ReactElement): RouteObject[] {
 }
 
 const routes: RouteObject[] = [
-  // The composer is a tool for the team, without the site's header and footer.
+  // The composer and the studio are tools for the team, without the site's header and footer.
   { path: ROUTES.composer, element: <ComposerPage /> },
+  ...page(ROUTES.studio, <StudioPage />),
   {
     element: <SiteLayout />,
     children: [

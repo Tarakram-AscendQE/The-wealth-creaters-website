@@ -1,5 +1,6 @@
 import type { SubjectId } from "@/constants/subjects";
-import type { Localized } from "./content";
+import type { RichNode } from "./blog";
+import type { Language, Localized } from "./content";
 
 /** One entry of the essay list, as stored in blog/posts.js. */
 export interface EssaySummary {
@@ -16,9 +17,14 @@ export interface EssaySummary {
   readonly minutes: number;
   /** Marks a sample that still needs approval; the tag shows only in preview mode. */
   readonly sample?: boolean;
+  /** Address of the cover picture. */
+  readonly cover?: string;
 }
 
+/** Plain text with the composer's writing rules (utils/essayMarkup.ts), or a document made in the studio. */
+export type EssayText = string | RichNode;
+
 export interface Essay extends EssaySummary {
-  /** Plain text with the composer's writing rules (see utils/essayMarkup.ts). English may be empty. */
-  readonly body: Localized;
+  /** English may be empty. */
+  readonly body: Readonly<Record<Language, EssayText>>;
 }

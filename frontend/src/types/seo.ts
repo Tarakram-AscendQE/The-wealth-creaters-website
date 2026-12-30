@@ -11,6 +11,8 @@ export interface PageMeta {
   readonly ogDescription?: string;
   readonly ogType: "website" | "article";
   readonly publishedTime?: string;
+  /** Picture in link previews: a site path or a full address. The site's own picture when left out. */
+  readonly image?: string;
   readonly noindex?: boolean;
   readonly jsonLd?: JsonLd;
 }

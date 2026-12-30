@@ -78,6 +78,13 @@ export const COMPOSER_META: PageMeta = {
   noindex: true,
 };
 
+export const STUDIO_META: PageMeta = {
+  path: ROUTES.studio,
+  title: withSiteName("Studio"),
+  ogType: "website",
+  noindex: true,
+};
+
 export const NOT_FOUND_META: PageMeta = {
   path: ROUTES.notFound,
   title: withSiteName("Page not found"),
@@ -105,5 +112,6 @@ export function essayMeta(essay: Essay, language: Language = "te"): PageMeta {
     description: essay.summary.te,
     ogType: "article",
     publishedTime: essay.date,
+    ...(essay.cover ? { image: essay.cover } : {}),
   };
 }

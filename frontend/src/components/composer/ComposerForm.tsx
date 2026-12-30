@@ -1,16 +1,13 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import { buttonStyles } from "@/components/common/buttonStyles";
+import { CONTROL } from "@/components/common/controlStyles";
+import { Field } from "@/components/common/Field";
 import { SUBJECT_IDS, SUBJECT_NAMES } from "@/constants/subjects";
 import { useEssayComposer } from "@/hooks/useEssayComposer";
 import type { EssayDraft } from "@/services/composer";
 import { cn } from "@/utils/cn";
 import { ComposerResult } from "./ComposerResult";
-import { TEXT_BOX, TIP } from "./styles";
-
-const CONTROL = cn(
-  TEXT_BOX,
-  "font-body text-[1.02rem] leading-[1.6] font-normal focus:border-gold focus:shadow-[0_0_0_3px_rgba(242,185,59,.3)] focus:outline-none",
-);
+import { TIP } from "./styles";
 
 export function ComposerForm({ initial }: { readonly initial: EssayDraft }) {
   const { draft, change, create, message, setMessage, files } = useEssayComposer(initial);
@@ -96,25 +93,5 @@ export function ComposerForm({ initial }: { readonly initial: EssayDraft }) {
       </form>
       {files ? <ComposerResult ref={result} files={files} onMessage={setMessage} /> : null}
     </>
-  );
-}
-
-interface FieldProps {
-  readonly id: string;
-  readonly label: string;
-  readonly hint?: string;
-  readonly className?: string;
-  readonly children: ReactNode;
-}
-
-function Field({ id, label, hint, className, children }: FieldProps) {
-  return (
-    <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-[0.95rem] font-semibold">
-        {hint ? `${label} ` : label}
-        {hint ? <small className="font-normal text-mist">{hint}</small> : null}
-      </label>
-      {children}
-    </div>
   );
 }

@@ -5,7 +5,7 @@
  */
 import { getSiteConfig } from "@/config/siteConfig";
 import { APP_READY_ATTRIBUTE, LAUNCH_OPEN_CLASS, PREVIEW_CLASS } from "@/constants/dom";
-import { hasLaunchFilm, isHome, isWithin, movedSection, normalizePath, ROUTES } from "@/constants/routes";
+import { hasLaunchFilm, isHome, isTeamTool, isWithin, movedSection, normalizePath, ROUTES } from "@/constants/routes";
 import { applyLanguage, savedLanguage } from "@/services/language";
 import { currentSituation } from "@/services/launchSituation";
 import { decideLaunchMode, isClosedToVisitors } from "@/utils/launch";
@@ -19,8 +19,8 @@ const path = normalizePath(window.location.pathname);
 
 html.classList.toggle(PREVIEW_CLASS, config.previewMode);
 
-// The composer is a team tool in English only.
-if (path !== ROUTES.composer) {
+// The team's tools are in English only.
+if (!isTeamTool(path)) {
   applyLanguage(savedLanguage());
   const moved = isHome(path) ? movedSection(window.location.hash) : null;
   if (moved) {

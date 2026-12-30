@@ -21,6 +21,7 @@ describe("the written site", () => {
       "/our-word/index.html",
       "/events/index.html",
       "/blog/compose.html",
+      "/studio/index.html",
       "/404.html",
       ...ESSAYS.map(({ slug }) => `/blog/${slug}.html`),
       "/assets/page-template.html",
@@ -38,10 +39,11 @@ describe("the written site", () => {
     }
   });
 
-  it("carries both languages, except in the composer", () => {
+  it("carries both languages, except in the team's tools", () => {
     expect(files.get("/index.html")).toContain("The truth about money, in Telugu.");
     expect(files.get("/index.html")).toContain("డబ్బు గురించి నిజం, మన తెలుగులో.");
     expect(files.get("/blog/compose.html")).toContain('<html lang="en" data-lang="en">');
+    expect(files.get("/studio/index.html")).toContain('<html lang="en" data-lang="en">');
   });
 
   it("lists every page for visitors in the sitemap, and no other", () => {
@@ -60,7 +62,8 @@ describe("the written site", () => {
     ]);
   });
 
-  it("keeps the composer and unknown addresses out of search engines", () => {
+  it("keeps the team's tools and unknown addresses out of search engines", () => {
+    expect(files.get("/studio/index.html")).toContain('content="noindex,nofollow"');
     expect(files.get("/blog/compose.html")).toContain('content="noindex,nofollow"');
     expect(files.get("/404.html")).toContain('content="noindex,nofollow"');
     expect(files.get("/index.html")).not.toContain("noindex");

@@ -2,6 +2,8 @@
  * Writes the finished static site to dist/site: the bundled files, every page as prerendered HTML,
  * the essay list, the sitemap, and the page template used by the essay composer.
  *
+ * It also writes the page that the backend fills in for each essay in its database (dist/server/essay-template.html).
+ *
  * Runs after the client and server builds (npm run build does all three).
  */
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -44,6 +46,9 @@ for (const [path, content] of files) {
   await mkdir(dirname(target), { recursive: true });
   await writeFile(target, finish(path, content), "utf8");
 }
+
+// Outside dist/site, because it is for the backend and not for visitors.
+await writeFile(join(root, "dist", "server", "essay-template.html"), finish("/essay-template.html", template), "utf8");
 
 // Essay pages made by the composer load these two names, and must keep working after the site is rebuilt.
 const bundled = bundledFiles(template);
