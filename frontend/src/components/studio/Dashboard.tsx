@@ -17,7 +17,7 @@ import { StudioBar } from "./StudioBar";
 import { StudioPaper } from "./StudioPaper";
 
 /** Fills the last row with three cards side by side, and with two. */
-const PER_PAGE = 12;
+const PER_PAGE = 6;
 
 interface DashboardProps {
   readonly name: string;

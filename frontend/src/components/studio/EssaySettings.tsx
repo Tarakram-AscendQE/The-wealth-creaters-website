@@ -2,13 +2,21 @@ import { ChevronDown } from "lucide-react";
 import { PAPER_CONTROL } from "@/components/common/controlStyles";
 import { Field } from "@/components/common/Field";
 import { validity } from "@/components/common/fieldState";
-import { SUBJECT_IDS, SUBJECT_NAMES } from "@/constants/subjects";
+import { SUBJECT_NAMES, type SubjectId } from "@/constants/subjects";
 import type { EssayForm } from "@/hooks/useEssayForm";
 import type { Language } from "@/types/content";
 import { cn } from "@/utils/cn";
 
 const AUTHOR_MAX = 100;
 const SUMMARY_MAX = 500;
+// Keep the settings UI in place while it is hidden from the editor.
+const SHOW_MORE_SETTINGS = false;
+const EDITOR_SUBJECT_IDS: readonly SubjectId[] = [
+  "stock-markets",
+  "real-estate",
+  // "personal-finance",
+  // "careers",
+];
 
 interface EssaySettingsProps {
   readonly form: EssayForm;
@@ -59,13 +67,14 @@ export function EssaySettings({
           }}
         >
           <option value="">No subject</option>
-          {SUBJECT_IDS.map((id) => (
+          {EDITOR_SUBJECT_IDS.map((id) => (
             <option key={id} value={id}>
               {SUBJECT_NAMES[id].en}
             </option>
           ))}
         </select>
       </Field>
+      {SHOW_MORE_SETTINGS && (
       <details
         className="group mt-5 border-t border-ink-rule pt-3"
         open={open}
@@ -81,6 +90,7 @@ export function EssaySettings({
           />
         </summary>
         <div className="mt-1.5 grid gap-3.5">
+         
           <Field id="published_on" label="Date" tone="paper" error={problems.published_on}>
             <input
               id="published_on"
@@ -155,6 +165,7 @@ export function EssaySettings({
           </Field>
         </div>
       </details>
+      )}
     </aside>
   );
 }
