@@ -117,19 +117,19 @@ All settings are in one plain file, `frontend/public/assets/config.js`. Change i
 
 ## 4. Essays
 
-Each essay can be read in Telugu and in English; the reader switches with the language buttons in the header. The team writes the English, and the studio translates it into Telugu. An essay may also be in Telugu only: the English view then says that a translation is on its way and shows the Telugu text.
+Each essay can be read in Telugu and in English; the reader switches with the language buttons in the header. The team writes it in one of the two, and the studio translates it into the other. Both are saved: the website shows what is saved and translates nothing itself. When there is no English yet, the English view says that a translation is on its way and shows the Telugu text.
 
 **To publish an essay**
 
 1. Open `/studio/` on the site and sign in. The address is not linked from the website.
-2. Press **New essay**. Write or paste the title and the essay in English.
-3. Press **తెలుగు**. The title, the text and the summary are translated, and headings, lists, links and bold words stay in place. Read the Telugu through and correct it: automatic translation makes mistakes, and it writes చిట్కా where this site says టిప్. If you change the English afterwards, press **Translate again** above the Telugu; the studio asks before it replaces your corrections.
-4. Choose the subject and, if there is one, a cover picture. The date, the author, the page name and the summary are under **More settings**; they fill themselves in, but an essay without an English title needs a page name. The cover shows at the top of the essay, in the list of essays, and when the link is shared. Without one, the essay's card on the Essays page and in the studio shows the heading in its place. Pictures are made smaller before they are uploaded.
+2. Press **New essay**. Write or paste the title and the essay, under **English** or **తెలుగు**. A text on the wrong side is moved to its own.
+3. Press the other language. The title, the text and the summary are translated, and headings, lists, links and bold words stay in place. Read the translation through and correct it: automatic translation makes mistakes with names and sayings, and in Telugu it writes చిట్కా where this site says టిప్. If you change the first text afterwards, press **Translate again** above the translation; the studio asks before it replaces your corrections. When one language is missing, **Publish** makes it and shows it first; press **Publish** again when you have read it.
+4. Choose the subject and, if there is one, a cover picture. The date, the author, the page name and the summary are under **More settings**; they fill themselves in, but an essay that is published in Telugu only needs a page name. The cover shows at the top of the essay, in the list of essays, and when the link is shared. Without one, the essay's card on the Essays page and in the studio shows the heading in its place. Pictures are made smaller before they are uploaded.
 5. Press **Preview** to see the essay as readers will, and then **Publish**. It is on the website straight away: on its own page, the Essays page, the home page (the three newest), and in `sitemap.xml`.
 
 In the list of essays, **Edit** changes an essay and **Delete** removes it, with its pictures. Deleting cannot be undone. Changing the page name of an essay breaks the links that people have already shared.
 
-**The translation** comes from Google Translate, through the package `google-translate-api-x`. It is free and needs no account, but it is not an official Google service: Google can limit or block it, and the text of the essay is sent to Google. When it does not answer, the studio says so and the Telugu can be written by hand. Essays that are already published are not affected, because both languages are saved. To use a paid service with a contract instead, replace `translateWithGoogle` in `backend/src/services/translator.ts`.
+**The translation** comes from Google Translate, through the package `google-translate-api-x`. It is free and needs no account, but it is not an official Google service: Google can limit or block it, and the text of the essay is sent to Google. When it does not answer, the studio says so; the other language can be written by hand, or the essay published in Telugu only. Essays that are already published are not affected, because both languages are saved. To use a paid service with a contract instead, replace `translateWithGoogle` in `backend/src/services/translator.ts`.
 
 **More studio accounts.** With a terminal that reaches the database, run `npm run admin:create -- <username>`; it asks for a password. The same command gives an existing account a new password. On GoDaddy, change `STUDIO_ADMIN_USERNAME` and `STUDIO_ADMIN_PASSWORD` and restart the app: the earlier account stays.
 

@@ -6,14 +6,27 @@ import { EssayCover, EssaySheet } from "@/components/essays/EssaySheet";
 import { useEssayForm, useLeaveWarning } from "@/hooks/useEssayForm";
 import { useToast } from "@/hooks/useToast";
 import { essayOfBlog } from "@/services/blogEssays";
+import {
+  fieldsOf,
+  isInWrongLanguage,
+  isWritten,
+  LANGUAGE_NAMES,
+  LANGUAGES,
+  languageOfText,
+  misplacedSide,
+  moveWords,
+  otherLanguage,
+  wordsOf,
+} from "@/services/essayLanguages";
+import { problemsOf } from "@/services/essayProblems";
 import type { StudioApi } from "@/services/studioApi";
-import type { Blog, BlogFields, EssayWords } from "@/types/blog";
+import type { Blog, BlogFields } from "@/types/blog";
 import type { Language } from "@/types/content";
 import { isEmptyNode, plainText } from "@/utils/essayDocument";
-import { readingMinutes, slugify } from "@/utils/essayMarkup";
+import { readingMinutes } from "@/utils/essayMarkup";
 import { shrinkPicture } from "@/utils/shrinkPicture";
-import { ConfirmDialog } from "./ConfirmDialog";
 import { CoverPicture } from "./CoverPicture";
+import { EditorDialog, type EditorQuestion } from "./EditorDialog";
 import { EditorToolbar } from "./EditorToolbar";
 import { BackButton } from "./EssayEditorPage";
 import { EssaySettings } from "./EssaySettings";
@@ -28,8 +41,6 @@ import { documentOf, useTextEditor } from "./textEditor";
 /** The column of the page: the settings on the left, the essay on the right. */
 const PAGE = "mx-auto w-[min(924px,100%-40px)]";
 
-type Problems = Partial<Record<"title" | "text" | "slug" | "published_on", string>>;
-
 interface EssayEditorProps {
   /** Null for a new essay. */
   readonly blog: Blog | null;
@@ -38,42 +49,16 @@ interface EssayEditorProps {
   readonly onClose: () => void;
 }
 
-/** The language that has to be complete: Telugu, or English for as long as there is no Telugu to go with it. */
-function sourceOf(essay: BlogFields): Language {
-  return essay.title.trim() || !isEmptyNode(essay.content) ? "te" : "en";
-}
-
-function problemsOf(essay: BlogFields): Problems {
-  const [title, content, where] =
-    sourceOf(essay) === "te"
-      ? [essay.title, essay.content, "Telugu"]
-      : [essay.title_en, essay.content_en ?? { type: "doc" }, "English"];
-  return {
-    ...(title.trim() ? {} : { title: `Write the title in ${where}.` }),
-    ...(isEmptyNode(content) ? { text: `Write the essay in ${where}.` } : {}),
-    ...(slugify(essay.slug || essay.title_en)
-      ? {}
-      : { slug: "Write a page name in English letters, such as gold-and-chits." }),
-    ...(essay.published_on ? {} : { published_on: "Choose the date." }),
-  };
-}
-
-/** The English words of an essay, which the Telugu is made from, and the Telugu ones. */
-const englishOf = (essay: BlogFields): EssayWords => ({
-  title: essay.title_en,
-  excerpt: essay.excerpt_en,
-  content: essay.content_en ?? { type: "doc", content: [] },
-});
-const teluguOf = ({ title, excerpt, content }: BlogFields): EssayWords => ({ title, excerpt, content });
-const hasWords = ({ title, content }: EssayWords) => title.trim() !== "" || !isEmptyNode(content);
-
-/** Which English text the Telugu goes with, and the Telugu as the translator gave it (null when a person wrote it). */
+/** A translation, and the text it goes with. */
 interface Translation {
+  readonly to: Language;
+  /** The other language, as it was then. */
   readonly from: string;
+  /** What the translator gave; null when a person wrote it. */
   readonly result: string | null;
 }
 
-/** Writes an essay in English, has it translated into Telugu, and publishes both. */
+/** Writes an essay in Telugu or English, has it translated into the other language, and publishes both. */
 export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEditorProps) {
   const showToast = useToast();
   const { form, change, rememberAuthor } = useEssayForm(blog);
@@ -91,11 +76,19 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
   const [preview, setPreview] = useState(() => (startWithPreview ? current() : null));
   const [saved] = useState(() => JSON.stringify(current()));
   const [checked, setChecked] = useState(false);
-  const [busy, setBusy] = useState<"saving" | "translating" | "cover" | Language | null>(null);
+  const [busy, setBusy] = useState<"saving" | "cover" | Language | null>(null);
+  /** The language that is being made. */
+  const [making, setMaking] = useState<Language | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [asking, setAsking] = useState<"leave" | "replace" | "outdated" | null>(null);
+  const [asking, setAsking] = useState<EditorQuestion | null>(null);
   const [translation, setTranslation] = useState<Translation | null>(() =>
-    blog?.content_en ? { from: JSON.stringify(englishOf(current())), result: null } : null,
+    blog?.content_en
+      ? {
+          to: otherLanguage(blog.written_in),
+          from: JSON.stringify(wordsOf(current(), blog.written_in)),
+          result: null,
+        }
+      : null,
   );
   const [moreSettings, setMoreSettings] = useState(false);
   const top = useRef<HTMLDivElement>(null);
@@ -104,25 +97,26 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
   const hasChanges = () => JSON.stringify(current()) !== saved;
   useLeaveWarning(hasChanges);
 
-  // Shows the page again when the first word is typed, which takes the message about missing text away.
-  useEditorState({ editor: telugu, selector: ({ editor }) => editor.isEmpty });
-  useEditorState({ editor: english, selector: ({ editor }) => editor.isEmpty });
+  // Shows the page again when a text begins, ends or turns out to be in the other language.
+  useEditorState({ editor: telugu, selector: ({ editor }) => [editor.isEmpty, languageOfText(editor.getText())] });
+  useEditorState({ editor: english, selector: ({ editor }) => [editor.isEmpty, languageOfText(editor.getText())] });
   const now = current();
-  const problems = checked ? problemsOf(now) : {};
-  const hasEnglish = hasWords(englishOf(now));
-  const hasTelugu = hasWords(teluguOf(now));
+  const problems = checked ? problemsOf(now, language) : {};
   const outdated = (essay: BlogFields) =>
-    translation !== null && essay.content_en !== null && translation.from !== JSON.stringify(englishOf(essay));
-  const translating = busy === "translating";
-  const translationState: TranslationState | null = !hasEnglish
-    ? null
-    : !hasTelugu
-      ? "missing"
-      : outdated(now)
-        ? "outdated"
-        : translation?.result
-          ? "automatic"
-          : null;
+    translation !== null &&
+    LANGUAGES.every((written) => isWritten(essay, written)) &&
+    translation.from !== JSON.stringify(wordsOf(essay, otherLanguage(translation.to)));
+
+  const misplaced = misplacedSide(now);
+  /** What stands above the text of a language. */
+  const noteOn = (side: Language): TranslationState | null => {
+    if (misplaced) return misplaced === side ? "misplaced" : null;
+    if (!isWritten(now, otherLanguage(side))) return null;
+    if (!isWritten(now, side)) return "missing";
+    if (isInWrongLanguage(now, side)) return "wrongLanguage";
+    if (translation?.to !== side) return null;
+    return outdated(now) ? "outdated" : translation.result ? "automatic" : null;
+  };
 
   const fail = (message: string) => {
     setProblem(message);
@@ -143,63 +137,137 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
       editors[place].chain().focus().setImage({ src, alt: "" }).run();
     });
 
-  /** Puts the Telugu translation of the English text in the place of the Telugu text. */
-  const translate = async (): Promise<boolean> => {
-    const words = englishOf(current());
+  /** Puts changes into the form and the text editors, and returns the essay with them. */
+  const put = (essay: BlogFields, { content, content_en, ...fields }: Partial<BlogFields>): BlogFields => {
+    change(fields);
+    for (const [editor, text] of [
+      [telugu, content],
+      [english, content_en],
+    ] as const) {
+      if (!text) continue;
+      if (isEmptyNode(text)) editor.commands.clearContent();
+      else editor.commands.setContent(text as JSONContent);
+    }
+    const translated = documentOf(english);
+    const next = {
+      ...essay,
+      ...fields,
+      content: documentOf(telugu),
+      content_en: isEmptyNode(translated) ? null : translated,
+    };
+    setPreview((shown) => shown && next);
+    return next;
+  };
+
+  /** Puts the translation into a language in the place of what is there, and opens it. */
+  const translate = async (essay: BlogFields, to: Language): Promise<boolean> => {
+    const from = otherLanguage(to);
+    const words = wordsOf(essay, from);
     setAsking(null);
     setProblem(null);
-    setBusy("translating");
-    const answer = await api.translate(words);
-    setBusy(null);
-    setLanguage("te");
+    setMaking(to);
+    const answer = await api.translate(words, to);
+    setMaking(null);
+    setLanguage(to);
     if (!answer.ok) {
-      // Telugu that is now written by hand goes with the English all the same.
-      if (!hasTelugu) change({ written_in: "en" });
-      fail(`The Telugu was not made. ${answer.message}`);
+      // A text that is now written by hand goes with this one all the same.
+      if (!isWritten(essay, to)) change({ written_in: from });
+      fail(`The ${LANGUAGE_NAMES[to]} was not made. ${answer.message}`);
       return false;
     }
-    const { title, excerpt, content } = answer.data;
-    const changes = { title, excerpt, written_in: "en" } as const;
-    change(changes);
-    telugu.commands.setContent(content as JSONContent);
-    const made = { ...changes, content: documentOf(telugu) };
-    setTranslation({ from: JSON.stringify(words), result: JSON.stringify(teluguOf({ ...current(), ...made })) });
-    setPreview((shown) => shown && { ...shown, ...made });
+    // A title that was written before the text stays.
+    const { title } = wordsOf(essay, to);
+    const keepsTitle = !isWritten(essay, to) && title.trim() !== "" && languageOfText(title) !== from;
+    const made = keepsTitle ? { ...answer.data, title } : answer.data;
+    const next = put(essay, { ...fieldsOf(made, to), written_in: from });
+    setTranslation({ to, from: JSON.stringify(words), result: JSON.stringify(wordsOf(next, to)) });
     return true;
   };
 
+  /** Moves a text that was written on the wrong side to its own. */
+  const move = (essay: BlogFields, from: Language): BlogFields => {
+    setTranslation(null);
+    return put(essay, { ...moveWords(essay, from), written_in: otherLanguage(from) });
+  };
+
   const chooseLanguage = (next: Language) => {
-    if (next === "te" && hasEnglish && !hasTelugu) void translate();
-    else setLanguage(next);
-  };
-
-  const translateAgain = () => {
-    const words = teluguOf(current());
-    if (hasWords(words) && translation?.result !== JSON.stringify(words)) setAsking("replace");
-    else void translate();
-  };
-
-  const save = async (accepted = false) => {
     const essay = current();
-    const wrong = problemsOf(essay);
-    const found = Object.values(wrong);
+    const other = otherLanguage(next);
+    if (misplaced === other) {
+      move(essay, other);
+      setLanguage(next);
+      showToast(
+        `Your text is in ${LANGUAGE_NAMES[next]}, so it is on this side now. Press ${next === "te" ? "English" : "తెలుగు"} to translate it.`,
+      );
+    } else if (!misplaced && !isWritten(essay, next) && isWritten(essay, other)) {
+      void translate(essay, next);
+    } else {
+      setLanguage(next);
+    }
+  };
+
+  const translateHere = () => {
+    const essay = current();
+    if (misplaced === language) {
+      void translate(move(essay, language), language);
+      return;
+    }
+    const words = wordsOf(essay, language);
+    const isOwnWork =
+      isWritten(essay, language) &&
+      translation?.result !== JSON.stringify(words) &&
+      plainText(words.content) !== plainText(wordsOf(essay, otherLanguage(language)).content);
+    if (isOwnWork) setAsking("replace");
+    else void translate(essay, language);
+  };
+
+  /** `accepted`: the author was asked about what is not as it should be, and goes on. */
+  const save = async (accepted = false) => {
+    const before = current();
+    const wrongSide = misplacedSide(before);
+    const essay = wrongSide ? move(before, wrongSide) : before;
+    const written = LANGUAGES.filter((side) => isWritten(essay, side));
+    const missing = written.length === 1 ? LANGUAGES.find((side) => !isWritten(essay, side)) : undefined;
+    const translates = missing !== undefined && !(accepted && missing === "en");
+
+    const wrong = problemsOf(essay, language);
+    // The page name comes from the English title, which is on its way.
+    const found = [
+      ...LANGUAGES.flatMap((side) => Object.values(wrong[side] ?? {})),
+      ...[translates ? undefined : wrong.slug, wrong.published_on].filter((text) => text !== undefined),
+    ];
     setChecked(true);
+    setAsking(null);
     if (found.length > 0) {
       setPreview(null);
-      if (wrong.title ?? wrong.text) setLanguage(sourceOf(essay));
-      if (wrong.slug ?? wrong.published_on) setMoreSettings(true);
+      const side = LANGUAGES.find((one) => Object.keys(wrong[one] ?? {}).length > 0);
+      if (side) setLanguage(side);
+      if ((!translates && wrong.slug) || wrong.published_on) setMoreSettings(true);
       fail(`Not published yet. ${found.join(" ")}`);
       return;
     }
-    setAsking(null);
-    if (sourceOf(essay) === "en") {
-      // Nobody has seen the Telugu yet, so it is shown and not published.
-      if (await translate()) showToast("This is the Telugu text. Read it through, and then press Publish again.");
+    if (translates) {
+      // Nobody has read the translation yet, so it is shown and not published.
+      if (await translate(essay, missing)) {
+        const button = blog ? "Save changes" : "Publish";
+        showToast(`This is the ${LANGUAGE_NAMES[missing]} text. Read it through, and then press ${button} again.`);
+      } else if (missing === "en") {
+        setAsking("alone");
+      }
       return;
     }
-    if (!accepted && outdated(essay)) {
-      setAsking("outdated");
-      return;
+    if (!accepted) {
+      const side = LANGUAGES.find((one) => isInWrongLanguage(essay, one));
+      if (side) {
+        setLanguage(side);
+        setAsking("wrongLanguage");
+        return;
+      }
+      if (translation && outdated(essay)) {
+        setLanguage(translation.to);
+        setAsking("outdated");
+        return;
+      }
     }
     setBusy("saving");
     setProblem(null);
@@ -214,20 +282,17 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
     onClose();
   };
 
-  const stopAsking = () => {
-    setAsking(null);
-  };
-
   const close = () => {
     if (hasChanges()) setAsking("leave");
     else onClose();
   };
 
+  const note = noteOn(language);
   const languageSwitch = {
     language,
     onChange: chooseLanguage,
-    translates: hasEnglish && !hasTelugu,
-    translating,
+    makes: misplaced ? null : (LANGUAGES.find((side) => noteOn(side) === "missing") ?? null),
+    making,
   };
 
   return (
@@ -252,7 +317,7 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
         <button
           type="button"
           className={buttonStyles("solid", "compact")}
-          disabled={busy !== null}
+          disabled={busy !== null || making !== null}
           aria-busy={busy === "saving"}
           onClick={() => {
             void save();
@@ -311,10 +376,15 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
                   }}
                 />
               </div>
+              {note ? (
+                <TranslationNote
+                  state={note}
+                  side={language}
+                  translating={making !== null}
+                  onTranslate={translateHere}
+                />
+              ) : null}
               <div hidden={language !== "te"}>
-                {translationState ? (
-                  <TranslationNote state={translationState} translating={translating} onTranslate={translateAgain} />
-                ) : null}
                 <EssayWriting
                   language="te"
                   title={form.title}
@@ -322,7 +392,7 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
                     change({ title });
                   }}
                   editor={telugu}
-                  problems={sourceOf(now) === "te" ? problems : {}}
+                  problems={problems.te ?? {}}
                   uploading={busy === "te"}
                   onPicture={(file) => {
                     addPicture("te", file);
@@ -337,7 +407,7 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
                     change({ title_en: title });
                   }}
                   editor={english}
-                  problems={sourceOf(now) === "en" ? problems : {}}
+                  problems={problems.en ?? {}}
                   uploading={busy === "en"}
                   onPicture={(file) => {
                     addPicture("en", file);
@@ -349,43 +419,22 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
         </div>
       </StudioPaper>
       <p role="status" className="sr-only">
-        {translating ? "Translating into Telugu…" : ""}
+        {making ? `Translating into ${LANGUAGE_NAMES[making]}…` : ""}
       </p>
-      {asking === "leave" ? (
-        <ConfirmDialog
-          title="Leave without saving?"
-          confirm="Leave without saving"
-          cancel="Keep writing"
-          onConfirm={onClose}
-          onCancel={stopAsking}
-        >
-          <p>What you changed since you opened this essay will be lost.</p>
-        </ConfirmDialog>
-      ) : null}
-      {asking === "replace" ? (
-        <ConfirmDialog
-          title="Replace the Telugu text?"
-          confirm="Replace it"
-          cancel="Keep it"
-          onConfirm={() => void translate()}
-          onCancel={stopAsking}
-        >
-          <p>A new translation takes the place of the Telugu title, text and summary, with the corrections in them.</p>
-        </ConfirmDialog>
-      ) : null}
-      {asking === "outdated" ? (
-        <ConfirmDialog
-          title="The English has changed"
-          confirm={blog ? "Save anyway" : "Publish anyway"}
-          cancel="Check the Telugu"
-          onConfirm={() => void save(true)}
-          onCancel={() => {
-            stopAsking();
-            setLanguage("te");
+      {asking ? (
+        <EditorDialog
+          question={asking}
+          side={language}
+          saveAnyway={blog ? "Save anyway" : "Publish anyway"}
+          onConfirm={() => {
+            if (asking === "leave") onClose();
+            else if (asking === "replace") void translate(current(), language);
+            else void save(true);
           }}
-        >
-          <p>The Telugu was made from the earlier English, so the two may now say different things.</p>
-        </ConfirmDialog>
+          onCancel={() => {
+            setAsking(null);
+          }}
+        />
       ) : null}
     </>
   );

@@ -19,7 +19,7 @@ const dictionary =
   (texts) =>
     Promise.resolve(texts.map((value) => words[value] ?? value.toUpperCase()));
 const translateDocument = async (content: RichNode, translate: Translate) =>
-  (await translateEssay({ title: "", excerpt: "", content }, translate)).content;
+  (await translateEssay({ title: "", excerpt: "", content }, "te", translate)).content;
 
 describe("translating an essay", () => {
   it("translates the title, the summary and every kind of text in one request, and keeps the form", async () => {
@@ -39,6 +39,7 @@ describe("translating an essay", () => {
           paragraph(),
         ),
       },
+      "en",
       translate,
     );
     expect(result).toEqual({
@@ -53,6 +54,7 @@ describe("translating an essay", () => {
       ),
     });
     expect(translate).toHaveBeenCalledTimes(1);
+    expect(translate).toHaveBeenCalledWith(expect.any(Array), "en");
   });
 
   it("keeps links and bold words on the right words when their order changes", async () => {

@@ -19,6 +19,12 @@ export function slugify(text: string): string {
     .replace(/-+$/, "");
 }
 
+/** A page name from a title. Empty for a Telugu title with a number in it: the number alone says nothing. */
+function nameFromTitle(title: string): string {
+  const name = slugify(title);
+  return /[a-z]/.test(name) ? name : "";
+}
+
 /** Today in India, as YYYY-MM-DD. */
 export function todayInIndia(now: Date = new Date()): string {
   return now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -51,8 +57,8 @@ export function readBlogFields(body: unknown, current?: BlogFields): BlogFields 
   const translation = "content_en" in sent ? cleanDocument(sent.content_en) : (current?.content_en ?? null);
   const contentEn = translation && (documentText(translation) || hasImage(translation)) ? translation : null;
 
-  const names = [text("slug", "The page name", TITLE_MAX), current?.slug, titleEn, title];
-  const slug = slugify(names.find(Boolean) ?? "");
+  const named = slugify(text("slug", "The page name", TITLE_MAX) || (current?.slug ?? ""));
+  const slug = named || nameFromTitle(titleEn) || nameFromTitle(title);
   if (!slug) throw new ApiError(422, "Add a page name in English letters, such as gold-and-chits.");
 
   const topic = text("topic", "The subject", 50);
@@ -64,6 +70,10 @@ export function readBlogFields(body: unknown, current?: BlogFields): BlogFields 
   const date = text("published_on", "The date", 10) || todayInIndia();
   if (!isDate(date)) throw new ApiError(422, "Write the date as year-month-day.");
 
+  const summaryEn = text("excerpt_en", "The English summary", EXCERPT_MAX);
+  // Without a title and a text there is no English, whatever is left of it.
+  const hasEnglish = titleEn !== "" || contentEn !== null;
+
   const author = text("author_name", "The author", AUTHOR_MAX);
   const authorEn = text("author_name_en", "The author in English", AUTHOR_MAX);
   return {
@@ -71,7 +81,7 @@ export function readBlogFields(body: unknown, current?: BlogFields): BlogFields 
     title,
     title_en: titleEn,
     excerpt: text("excerpt", "The Telugu summary", EXCERPT_MAX) || summarize(content),
-    excerpt_en: text("excerpt_en", "The English summary", EXCERPT_MAX) || (contentEn ? summarize(contentEn) : ""),
+    excerpt_en: hasEnglish ? summaryEn || (contentEn ? summarize(contentEn) : "") : "",
     content,
     content_en: contentEn,
     author_name: author || DEFAULT_AUTHOR.te,
@@ -79,6 +89,6 @@ export function readBlogFields(body: unknown, current?: BlogFields): BlogFields 
     topic,
     cover_image_url: cover || null,
     published_on: date,
-    written_in: text("written_in", "The language", 2) === "en" ? "en" : "te",
+    written_in: hasEnglish && text("written_in", "The language", 2) === "en" ? "en" : "te",
   };
 }

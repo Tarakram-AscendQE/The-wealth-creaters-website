@@ -25,7 +25,7 @@ Every answer is JSON: `{ success, message, data?, timestamp }`. "Studio" means t
 | `POST /api/blogs`                           | studio         | Publishes an essay                                                                                  |
 | `PUT /api/blogs/<number>`                   | studio         | Changes the fields that are sent                                                                    |
 | `DELETE /api/blogs/<number>`                | studio         | Deletes the essay and the pictures only it uses                                                     |
-| `POST /api/translate`                       | studio         | Translates `{ title, excerpt, content }` from English into Telugu, and saves nothing                |
+| `POST /api/translate`                       | studio         | Translates `{ title, excerpt, content }` into the language `to` (`te` or `en`), and saves nothing   |
 | `POST /api/upload`                          | studio         | Keeps the picture in the form field `image`: JPEG, PNG, WebP or GIF, up to 15 MB                    |
 
 The fields of an essay are in `src/models/Blog.ts`. The Telugu is in `title`, `excerpt`, `content` and `author_name`; the English has the same names with `_en`. `written_in` says which of the two the author wrote (`te` or `en`); the other one is its translation. `content` is a TipTap document.

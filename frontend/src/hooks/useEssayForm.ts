@@ -5,7 +5,7 @@ import { savedAuthor } from "@/services/savedAuthor";
 import { store } from "@/services/storage";
 import type { Blog, BlogFields } from "@/types/blog";
 import { todayIso } from "@/utils/date";
-import { slugify } from "@/utils/essayMarkup";
+import { pageNameOf } from "@/utils/essayMarkup";
 
 /** Everything about an essay except its text, which the text editors keep. */
 export type EssayForm = Omit<BlogFields, "content" | "content_en">;
@@ -37,7 +37,7 @@ export function useEssayForm(blog: Blog | null) {
       ...current,
       ...changes,
       // The page name of a new essay follows the English title until someone types one.
-      ...(changes.title_en !== undefined && !slugChosen ? { slug: slugify(changes.title_en) } : {}),
+      ...(changes.title_en !== undefined && !slugChosen ? { slug: pageNameOf(changes.title_en) } : {}),
     }));
   };
 

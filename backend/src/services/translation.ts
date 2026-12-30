@@ -1,6 +1,6 @@
 /** Translates an essay and keeps its form: headings, lists, pictures, links, and bold and italic words. */
 import type { RichNode } from "../models/Blog.ts";
-import { TEXT_MAX, type Translate } from "./translator.ts";
+import { TEXT_MAX, type Language, type Translate } from "./translator.ts";
 
 /** The parts of an essay that are translated. */
 export interface EssayWords {
@@ -29,8 +29,8 @@ class Batch {
     return () => before + places.map((place) => this.#answers[place] ?? "").join(" ") + after;
   }
 
-  async send(translate: Translate): Promise<void> {
-    this.#answers = await translate(this.#texts);
+  async send(translate: Translate, to: Language): Promise<void> {
+    this.#answers = await translate(this.#texts, to);
   }
 }
 
@@ -140,11 +140,11 @@ function addNode(batch: Batch, node: RichNode): () => RichNode {
   return () => (parts.length > 0 ? { ...node, content: parts.flatMap((part) => part()) } : node);
 }
 
-export async function translateEssay(essay: EssayWords, translate: Translate): Promise<EssayWords> {
+export async function translateEssay(essay: EssayWords, to: Language, translate: Translate): Promise<EssayWords> {
   const batch = new Batch();
   const title = batch.add(essay.title);
   const excerpt = batch.add(essay.excerpt);
   const content = addNode(batch, essay.content);
-  await batch.send(translate);
+  await batch.send(translate, to);
   return { title: title(), excerpt: excerpt(), content: content() };
 }

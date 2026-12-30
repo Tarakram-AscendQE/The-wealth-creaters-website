@@ -4,7 +4,7 @@ import type { Config } from "../config/index.ts";
 import type { Database, Db } from "../config/database.ts";
 import { login, logout, me } from "../controllers/authController.ts";
 import { createBlogController } from "../controllers/blogController.ts";
-import { translateToTelugu } from "../controllers/translateController.ts";
+import { createTranslateController } from "../controllers/translateController.ts";
 import { receiveImage, uploadImage } from "../controllers/uploadController.ts";
 import { requireAuth } from "../middleware/authMiddleware.ts";
 import { ApiError, apiErrorHandler, UNAVAILABLE } from "../middleware/errorHandler.ts";
@@ -32,7 +32,7 @@ export function createApi(config: Config, database: Database, translate: Transla
   api.put("/blogs/:id", signedIn, essayBody, blogs.update);
   api.delete("/blogs/:id", signedIn, blogs.remove);
 
-  api.post("/translate", signedIn, essayBody, translateToTelugu(translate));
+  api.post("/translate", signedIn, essayBody, createTranslateController(translate));
   api.post("/upload", signedIn, receiveImage, uploadImage(getDb, config.storage));
 
   api.use(() => {

@@ -149,6 +149,18 @@ describe("an essay sent by the studio", () => {
     expect(readBlogFields(null, before)).toEqual(before);
   });
 
+  it("keeps nothing of an English version that was taken out", () => {
+    const left = { ...sent, slug: "gold", title_en: "", content_en: null, excerpt_en: "బంగారం", written_in: "en" };
+    expect(readBlogFields(left)).toMatchObject({ excerpt_en: "", content_en: null, written_in: "te" });
+  });
+
+  it("makes no page name of the numbers in a Telugu title, but takes one that was typed", () => {
+    const telugu = { ...sent, slug: "", title_en: "", title: "ధర రూ.15650" };
+    expect(() => readBlogFields(telugu)).toThrow(/page name/);
+    expect(readBlogFields({ ...telugu, title_en: "Rs 15,650" }).slug).toBe("rs-15-650");
+    expect(readBlogFields({ ...telugu, slug: "2026" }).slug).toBe("2026");
+  });
+
   it("makes page names of small English letters", () => {
     expect(slugify("  Why we give NO tips! ")).toBe("why-we-give-no-tips");
     expect(slugify("మేము")).toBe("");

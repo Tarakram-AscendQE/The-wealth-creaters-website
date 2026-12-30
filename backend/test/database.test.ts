@@ -171,14 +171,26 @@ describe.skipIf(!TEST_DB_PORT || !TEST_DB_USER || !TEST_DB_NAME)("with a databas
     expect(await version()).toBe(before);
   });
 
-  it("translates English for someone who is signed in, and saves nothing", async () => {
+  it("translates both ways for someone who is signed in, and saves nothing", async () => {
     const before = await list();
     const english = { title: " Gold ", excerpt: "", content: doc(paragraph("Buy slowly."), { type: "script" }) };
     expect(await api("POST", "/translate", english)).toMatchObject({
       status: 200,
       data: { title: "తె:Gold", excerpt: "", content: doc(paragraph("తె:Buy slowly.")) },
     });
-    expect((await api("POST", "/translate", { title: "", content: null })).status).toBe(422);
+    const telugu = { to: "en", title: "బంగారం", excerpt: "సారాంశం", content: doc(paragraph("నెమ్మదిగా కొనండి.")) };
+    expect(await api("POST", "/translate", telugu)).toMatchObject({
+      status: 200,
+      data: { title: "en:బంగారం", excerpt: "en:సారాంశం", content: doc(paragraph("en:నెమ్మదిగా కొనండి.")) },
+    });
+    expect(await api("POST", "/translate", { title: "", content: null })).toMatchObject({
+      status: 422,
+      message: "Write the essay in English first.",
+    });
+    expect(await api("POST", "/translate", { to: "en", title: "" })).toMatchObject({
+      status: 422,
+      message: "Write the essay in Telugu first.",
+    });
     expect((await api("POST", "/translate", { title: "a", content: doc(paragraph("a".repeat(30_000))) })).status).toBe(
       413,
     );

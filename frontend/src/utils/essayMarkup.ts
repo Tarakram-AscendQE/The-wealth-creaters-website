@@ -58,3 +58,9 @@ export function slugify(text: string): string {
     .slice(0, 60)
     .replace(/-+$/, "");
 }
+
+/** A page name from a title. Empty for a Telugu title with a number in it: the number alone says nothing. */
+export function pageNameOf(title: string): string {
+  const name = slugify(title);
+  return /[a-z]/.test(name) ? name : "";
+}

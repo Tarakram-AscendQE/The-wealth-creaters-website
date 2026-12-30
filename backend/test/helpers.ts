@@ -68,7 +68,8 @@ export function databaseWith(db: Db | null, configured = db !== null): Database 
 }
 
 /** Stands in for Google Translate: marks each text, and leaves the tags in it alone. */
-export const pretendTranslate: Translate = (texts) => Promise.resolve(texts.map((text) => `తె:${text}`));
+export const pretendTranslate: Translate = (texts, to) =>
+  Promise.resolve(texts.map((text) => `${to === "te" ? "తె" : "en"}:${text}`));
 
 /** Runs the app on the small website. */
 export async function startServer(database: Database, config: Config = testConfig): Promise<TestServer> {
