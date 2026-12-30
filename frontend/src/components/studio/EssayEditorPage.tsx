@@ -1,11 +1,13 @@
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { buttonStyles } from "@/components/common/buttonStyles";
+import { Container } from "@/components/common/Container";
 import type { Answer, StudioApi } from "@/services/studioApi";
 import type { Blog } from "@/types/blog";
 import { EssayEditor } from "./EssayEditor";
 import { Notice } from "./Notice";
 import { StudioBar } from "./StudioBar";
+import { StudioPaper } from "./StudioPaper";
 
 interface EssayEditorPageProps {
   /** Null for a new essay. */
@@ -39,18 +41,20 @@ export function EssayEditorPage({ id, preview, api, onClose }: EssayEditorPagePr
   return (
     <>
       <StudioBar lead={<BackButton onClick={onClose} />} />
-      <main className="mx-auto w-[min(1180px,100%-40px)] py-10" aria-busy={answer === null}>
-        {answer && !answer.ok ? (
-          <div className="grid justify-items-start gap-4">
-            <Notice message={answer.message} />
-            <button type="button" className={buttonStyles("outline", "compact")} onClick={onClose}>
-              Back to all essays
-            </button>
-          </div>
-        ) : (
-          <p className="text-mist">Opening the essay…</p>
-        )}
-      </main>
+      <StudioPaper busy={answer === null}>
+        <Container className="py-10">
+          {answer && !answer.ok ? (
+            <div className="grid justify-items-start gap-4">
+              <Notice message={answer.message} />
+              <button type="button" className={buttonStyles("paper", "compact")} onClick={onClose}>
+                Back to all essays
+              </button>
+            </div>
+          ) : (
+            <p className="text-slate">Opening the essay…</p>
+          )}
+        </Container>
+      </StudioPaper>
     </>
   );
 }

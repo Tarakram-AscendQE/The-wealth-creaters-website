@@ -21,6 +21,7 @@ import { EssayWriting } from "./EssayWriting";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { Notice } from "./Notice";
 import { StudioBar } from "./StudioBar";
+import { StudioPaper } from "./StudioPaper";
 import { TranslationNote, type TranslationState } from "./TranslationNote";
 import { documentOf, useTextEditor } from "./textEditor";
 
@@ -260,7 +261,7 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
           {busy === "saving" ? "Saving…" : blog ? "Save changes" : "Publish"}
         </button>
       </StudioBar>
-      <main className="min-h-[calc(100dvh-69px)] bg-paper pt-px text-ink [color-scheme:light] [--tone-focus:var(--color-ink)] selection:bg-gold selection:text-ink">
+      <StudioPaper>
         <div ref={top} className={PAGE}>
           <h1 className="sr-only">{preview ? "Preview" : blog ? "Edit the essay" : "Write a new essay"}</h1>
           {problem ? (
@@ -346,7 +347,7 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
             </div>
           </div>
         </div>
-      </main>
+      </StudioPaper>
       <p role="status" className="sr-only">
         {translating ? "Translating into Telugu…" : ""}
       </p>

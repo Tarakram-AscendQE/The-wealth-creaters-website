@@ -12,16 +12,14 @@ import { formatDate } from "@/utils/date";
 interface EssayListProps {
   /** Null in prerendered HTML, before the list has been read. */
   readonly essays: readonly EssaySummary[] | null;
-  /** Level of the titles: one below the heading that the list stands under. */
-  readonly titles?: "h2" | "h3";
 }
 
-/** A list of essays. */
-export function EssayList({ essays, titles = "h3" }: EssayListProps) {
+/** The newest essays, on the home page. */
+export function EssayList({ essays }: EssayListProps) {
   return (
     <div className="mt-[30px] border-t border-rule">
       {essays?.map((essay) => (
-        <EssayRow key={essay.slug} essay={essay} title={titles} />
+        <EssayRow key={essay.slug} essay={essay} />
       ))}
       {essays?.length === 0 ? (
         <p className="my-[1em] py-6 text-mist">
@@ -37,7 +35,7 @@ function withFallback({ te, en }: Localized): Localized {
   return { te, en: en || te };
 }
 
-function EssayRow({ essay, title: Title }: { readonly essay: EssaySummary; readonly title: "h2" | "h3" }) {
+function EssayRow({ essay }: { readonly essay: EssaySummary }) {
   const author = withFallback(essay.author);
   const time = readingTime(essay.minutes);
   const subject = essay.subject ? SUBJECT_NAMES[essay.subject] : null;
@@ -56,9 +54,9 @@ function EssayRow({ essay, title: Title }: { readonly essay: EssaySummary; reado
       </span>
       <span>
         {essay.sample ? <SampleTag text={ESSAY_LIST.sample} /> : null}
-        <Title className="text-[clamp(1.3rem,2.4vw,1.7rem)] group-hover:text-sun">
+        <h3 className="text-[clamp(1.3rem,2.4vw,1.7rem)] group-hover:text-sun">
           <Bilingual text={withFallback(essay.title)} />
-        </Title>
+        </h3>
         <p className="mt-1.5 max-w-[68ch] text-mist">
           <Bilingual text={withFallback(essay.summary)} />
         </p>

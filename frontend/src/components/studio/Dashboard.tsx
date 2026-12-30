@@ -1,23 +1,23 @@
-import { ExternalLink, Eye, Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { buttonStyles } from "@/components/common/buttonStyles";
 import { Container } from "@/components/common/Container";
 import { Pagination } from "@/components/common/Pagination";
-import { EssaySearch } from "@/components/essays/EssaySearch";
-import { essayPath } from "@/constants/routes";
-import { SUBJECT_NAMES } from "@/constants/subjects";
+import { SearchBox } from "@/components/common/SearchBox";
+import { CARD_GRID } from "@/components/essays/essayCardStyles";
 import { useToast } from "@/hooks/useToast";
 import { summaryOfBlog } from "@/services/blogEssays";
 import { searchEssays } from "@/services/essays";
 import type { Answer, StudioApi } from "@/services/studioApi";
 import type { BlogSummary } from "@/types/blog";
-import { cn } from "@/utils/cn";
-import { formatDate } from "@/utils/date";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { EssayCard, EssayCardSkeleton } from "./EssayCard";
 import { Notice } from "./Notice";
 import { StudioBar } from "./StudioBar";
+import { StudioPaper } from "./StudioPaper";
 
-const PER_PAGE = 10;
+/** Fills the last row with three cards side by side, and with two. */
+const PER_PAGE = 12;
 
 interface DashboardProps {
   readonly name: string;
@@ -51,6 +51,11 @@ export function Dashboard({ name, api, onOpen, onSignOut }: DashboardProps) {
   const found = essays.filter(({ slug }) => matching.has(slug));
   const pages = Math.max(1, Math.ceil(found.length / PER_PAGE));
   const page = Math.min(asked, pages);
+
+  const turnTo = (next: number) => {
+    setAsked(next);
+    window.scrollTo({ top: 0 });
+  };
 
   const remove = async (essay: BlogSummary) => {
     setDeleting(true);
@@ -87,36 +92,55 @@ export function Dashboard({ name, api, onOpen, onSignOut }: DashboardProps) {
           Sign out
         </button>
       </StudioBar>
-      <main>
+      <StudioPaper>
         <Container className="pt-10 pb-24">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <h1 className="font-latin text-[clamp(1.9rem,4vw,2.5rem)]">Essays</h1>
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+            <div>
+              <h1 className="font-latin text-[clamp(2rem,4vw,2.6rem)] leading-[1.15] font-semibold tracking-[-0.01em]">
+                Essays
+              </h1>
+              <p className="mt-1.5 leading-[1.6] text-pretty text-slate">
+                What you publish here is on the website straight away.
+              </p>
+            </div>
             {newEssay}
           </div>
-          <p className="mt-1.5 text-mist">What you publish here is on the website straight away.</p>
-          {essays.length > 0 ? (
+          {answer === null || essays.length > 0 ? (
             <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
-              <EssaySearch
+              <SearchBox
+                label="Search the essays"
+                clearLabel="Clear the search"
+                placeholder="Search by title, summary or subject"
+                className="w-[340px]"
                 value={search}
                 onChange={(typed) => {
                   setSearch(typed);
                   setAsked(1);
                 }}
               />
-              <p role="status" className="text-[0.95rem] text-mist">
-                {found.length === 1 ? "1 essay" : `${found.length} essays`}
+              <p role="status" className="text-[0.95rem] text-slate">
+                {answer === null ? "" : found.length === 1 ? "1 essay" : `${found.length} essays`}
               </p>
             </div>
           ) : null}
 
           <div className="mt-5" aria-busy={answer === null}>
-            {answer === null ? <Skeleton /> : null}
+            {answer === null ? (
+              <>
+                <p className="sr-only">Loading the essays…</p>
+                <ul className={CARD_GRID}>
+                  {[0, 1, 2].map((card) => (
+                    <EssayCardSkeleton key={card} />
+                  ))}
+                </ul>
+              </>
+            ) : null}
             {answer && !answer.ok ? (
               <div className="grid justify-items-start gap-4 pt-3">
                 <Notice message={answer.message} />
                 <button
                   type="button"
-                  className={buttonStyles("outline", "compact")}
+                  className={buttonStyles("paper", "compact")}
                   onClick={() => {
                     setAnswer(null);
                     setAttempt(attempt + 1);
@@ -135,7 +159,7 @@ export function Dashboard({ name, api, onOpen, onSignOut }: DashboardProps) {
               <Empty title="No essay matches this" text="Search for a word from the title, the summary or the author.">
                 <button
                   type="button"
-                  className={buttonStyles("outline", "compact")}
+                  className={buttonStyles("paper", "compact")}
                   onClick={() => {
                     setSearch("");
                   }}
@@ -145,9 +169,9 @@ export function Dashboard({ name, api, onOpen, onSignOut }: DashboardProps) {
               </Empty>
             ) : null}
             {found.length > 0 ? (
-              <ul className="border-t border-rule">
+              <ul className={CARD_GRID}>
                 {found.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((essay) => (
-                  <EssayRow
+                  <EssayCard
                     key={essay.blog_id}
                     essay={essay}
                     onEdit={() => {
@@ -163,10 +187,10 @@ export function Dashboard({ name, api, onOpen, onSignOut }: DashboardProps) {
                 ))}
               </ul>
             ) : null}
-            <Pagination page={page} pages={pages} onTurn={setAsked} className="mt-7" />
+            <Pagination page={page} pages={pages} onTurn={turnTo} className="mt-7" />
           </div>
         </Container>
-      </main>
+      </StudioPaper>
       {toDelete ? (
         <ConfirmDialog
           title="Delete this essay?"
@@ -192,92 +216,6 @@ export function Dashboard({ name, api, onOpen, onSignOut }: DashboardProps) {
   );
 }
 
-interface EssayRowProps {
-  readonly essay: BlogSummary;
-  readonly onEdit: () => void;
-  readonly onPreview: () => void;
-  readonly onDelete: () => void;
-}
-
-const ACTION =
-  "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border-0 bg-transparent px-2.5 font-body text-[0.92rem] leading-none font-semibold no-underline transition-[background,color] duration-180";
-
-function EssayRow({ essay, onEdit, onPreview, onDelete }: EssayRowProps) {
-  const { subject } = summaryOfBlog(essay);
-  const details = [subject ? SUBJECT_NAMES[subject].en : "No subject", formatDate(essay.published_on).en];
-  const name = essay.title_en || essay.title;
-  return (
-    <li className="flex items-center gap-x-5 gap-y-2 border-b border-rule py-4 upto-700:flex-wrap">
-      {essay.cover_image_url ? (
-        <img
-          src={essay.cover_image_url}
-          alt=""
-          loading="lazy"
-          className="aspect-[3/2] w-[108px] flex-none rounded-[4px] bg-indigo object-cover upto-430:hidden"
-        />
-      ) : null}
-      <div className="min-w-0 flex-1 upto-700:min-w-[60%]">
-        <h2 lang="te" className="font-telugu text-[1.18rem] !leading-[1.5] tracking-normal">
-          {essay.title}
-        </h2>
-        {essay.title_en ? <p className="text-haze">{essay.title_en}</p> : null}
-        <p className="mt-0.5 text-[0.9rem] text-mist">
-          {details.join(" · ")}
-          {essay.has_english ? null : <Tag>No English yet</Tag>}
-          {essay.is_sample ? <Tag>Sample</Tag> : null}
-        </p>
-      </div>
-      <div className="-ml-2.5 flex flex-none items-center">
-        <button
-          type="button"
-          className={cn(ACTION, "text-gold hover:bg-glow")}
-          aria-label={`Edit ${name}`}
-          onClick={onEdit}
-        >
-          <Pencil aria-hidden="true" className="-mt-1 size-[17px]" />
-          Edit
-        </button>
-        <button
-          type="button"
-          className={cn(ACTION, "text-haze hover:bg-glow")}
-          aria-label={`Preview ${name}`}
-          onClick={onPreview}
-        >
-          <Eye aria-hidden="true" className="-mt-1 size-[17px]" />
-          Preview
-        </button>
-        <a
-          href={essayPath(essay.slug)}
-          target="_blank"
-          rel="noopener"
-          className={cn(ACTION, "text-haze hover:bg-glow")}
-          aria-label={`Open ${name} on the website`}
-          title="Open on the website"
-        >
-          <ExternalLink aria-hidden="true" className="-mt-1 size-[17px]" />
-        </a>
-        <button
-          type="button"
-          className={cn(ACTION, "text-alarm-soft hover:bg-alarm-deep")}
-          aria-label={`Delete ${name}`}
-          title="Delete"
-          onClick={onDelete}
-        >
-          <Trash2 aria-hidden="true" className="-mt-1 size-[17px]" />
-        </button>
-      </div>
-    </li>
-  );
-}
-
-function Tag({ children }: { readonly children: string }) {
-  return (
-    <span className="ml-2.5 inline-block rounded-[3px] border border-rule px-2 text-[0.8rem] leading-[1.6] text-sun">
-      {children}
-    </span>
-  );
-}
-
 function Empty({
   title,
   text,
@@ -288,24 +226,10 @@ function Empty({
   readonly children: ReactNode;
 }) {
   return (
-    <div className="border-t border-rule py-9">
-      <h2 className="font-latin text-[1.4rem]">{title}</h2>
-      <p className="mt-1 mb-5 text-mist">{text}</p>
+    <div className="border-t border-ink-rule py-9">
+      <h2 className="font-latin text-[1.4rem] leading-[1.25] font-semibold">{title}</h2>
+      <p className="mt-1 mb-5 text-slate">{text}</p>
       {children}
-    </div>
-  );
-}
-
-function Skeleton() {
-  return (
-    <div className="border-t border-rule">
-      <span className="sr-only">Loading the essays…</span>
-      {[0, 1, 2, 3].map((row) => (
-        <div key={row} aria-hidden="true" className="border-b border-rule py-5">
-          <div className="h-5 w-[min(420px,70%)] rounded-[3px] bg-track" />
-          <div className="mt-3 h-3.5 w-[min(240px,45%)] rounded-[3px] bg-today" />
-        </div>
-      ))}
     </div>
   );
 }

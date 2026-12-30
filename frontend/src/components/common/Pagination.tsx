@@ -12,9 +12,9 @@ interface PaginationProps {
 }
 
 const BUTTON =
-  "grid h-11 min-w-11 cursor-pointer place-items-center rounded-[4px] border border-rule bg-transparent px-2 font-body text-[0.95rem] leading-none font-semibold text-ivory transition-[background,color] duration-180 hover:bg-glow disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent aria-[current]:border-gold aria-[current]:bg-gold aria-[current]:text-ink";
+  "grid h-11 min-w-11 cursor-pointer place-items-center rounded-[4px] border border-ink-rule bg-transparent px-2 font-body text-[0.95rem] leading-none font-semibold text-ink transition-[background,color] duration-180 hover:bg-parchment disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent aria-[current]:border-gold aria-[current]:bg-gold aria-[current]:text-ink";
 
-/** Nothing when everything fits on one page. */
+/** On the paper surface. Nothing when everything fits on one page. */
 export function Pagination({ page, pages, onTurn, className }: PaginationProps) {
   if (pages <= 1) return null;
   const turn = (next: number) => () => {
@@ -33,7 +33,7 @@ export function Pagination({ page, pages, onTurn, className }: PaginationProps) 
       </button>
       {visiblePages(page, pages).map((number, index) =>
         number === null ? (
-          <span key={`gap-${index}`} aria-hidden="true" className="px-1 text-mist">
+          <span key={`gap-${index}`} aria-hidden="true" className="px-1 text-slate">
             …
           </span>
         ) : (

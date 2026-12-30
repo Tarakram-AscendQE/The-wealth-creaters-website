@@ -17,6 +17,7 @@ export const ESSAY_LIST = {
     en: "Try another word, or see all the essays.",
   },
   showAll: { te: "అన్ని వ్యాసాలు చూడండి", en: "See all essays" },
+  read: { te: "వ్యాసం చదవండి", en: "Read the essay" },
 } as const satisfies Record<string, Localized>;
 
 export const ESSAY_FILTER = {
