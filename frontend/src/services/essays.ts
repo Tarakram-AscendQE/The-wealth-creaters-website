@@ -40,7 +40,7 @@ export function readEssay(value: unknown): Essay | null {
   if (!summary || !isFields(value)) return null;
   const { te, en } = isFields(value.body) ? value.body : {};
   const body = { te: readEssayText(te), en: readEssayText(en) };
-  return hasText(body.te) ? { ...summary, body } : null;
+  return hasText(body.te) ? { ...summary, ...(value.writtenIn === "en" ? { writtenIn: "en" } : {}), body } : null;
 }
 
 export function newestFirst<T extends EssaySummary>(essays: readonly T[]): T[] {

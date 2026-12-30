@@ -44,6 +44,7 @@ const builtIn = {
   topic: "careers",
   cover_image_url: null,
   published_on: "2026-01-01",
+  written_in: "te" as const,
   is_sample: true,
 };
 
@@ -122,6 +123,7 @@ describe.skipIf(!TEST_DB_PORT || !TEST_DB_USER || !TEST_DB_NAME)("with a databas
       ["PUT", "/blogs/1"],
       ["DELETE", "/blogs/1"],
       ["POST", "/upload"],
+      ["POST", "/translate"],
       ["GET", "/auth/me"],
     ] as const) {
       expect((await api(method, path, method === "GET" ? undefined : {}, false)).status, `${method} ${path}`).toBe(401);
@@ -167,6 +169,38 @@ describe.skipIf(!TEST_DB_PORT || !TEST_DB_USER || !TEST_DB_NAME)("with a databas
     expect((await server.get("/blog/gold.html")).status).toBe(404);
     expect((await api("DELETE", `/blogs/${id}`)).status).toBe(404);
     expect(await version()).toBe(before);
+  });
+
+  it("translates English for someone who is signed in, and saves nothing", async () => {
+    const before = await list();
+    const english = { title: " Gold ", excerpt: "", content: doc(paragraph("Buy slowly."), { type: "script" }) };
+    expect(await api("POST", "/translate", english)).toMatchObject({
+      status: 200,
+      data: { title: "తె:Gold", excerpt: "", content: doc(paragraph("తె:Buy slowly.")) },
+    });
+    expect((await api("POST", "/translate", { title: "", content: null })).status).toBe(422);
+    expect((await api("POST", "/translate", { title: "a", content: doc(paragraph("a".repeat(30_000))) })).status).toBe(
+      413,
+    );
+    expect(await list()).toEqual(before);
+  });
+
+  it("remembers the language an essay was written in", async () => {
+    const created = await create({ written_in: "en", content_en: doc(paragraph("Text")) });
+    expect(created.data.written_in).toBe("en");
+    const path = `/blogs/${created.data.blog_id}`;
+    expect((await api<Blog>("PUT", path, { title: "బంగారం ధర" })).data.written_in).toBe("en");
+    expect((await api<Blog>("PUT", path, { written_in: "fr" })).data.written_in).toBe("te");
+    await api("DELETE", path);
+  });
+
+  it("adds the columns that a database from an earlier version does not have, and keeps its essays", async () => {
+    const before = await list();
+    await pool.query("ALTER TABLE blogs DROP COLUMN written_in");
+    await prepareDatabase(pool, [builtIn], null);
+    const [columns] = await pool.query("SHOW COLUMNS FROM blogs LIKE 'written_in'");
+    expect(columns).toHaveLength(1);
+    expect(await list()).toEqual(before);
   });
 
   it("gives every essay its own page name, never one that belongs to another page", async () => {

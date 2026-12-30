@@ -2,8 +2,8 @@
 import type { Localized } from "@/types/content";
 
 export const ESSAYS_PAGE_INTRO: Localized = {
-  te: "డబ్బు, పెట్టుబడి, ఆస్తి, కెరీర్‌పై మా బృందం రాసే వ్యాసాలు. ప్రతి వ్యాసానికి ఇంగ్లీష్ అనువాదం ఉంటుంది. పైన ఉన్న భాష బటన్‌తో మార్చుకోవచ్చు.",
-  en: "Essays from our team on money, investing, property and careers. Each one is written in Telugu and carries an English translation. Use the language switch at the top.",
+  te: "డబ్బు, పెట్టుబడి, ఆస్తి, కెరీర్‌పై మా బృందం రాసే వ్యాసాలు. ప్రతి వ్యాసాన్ని తెలుగులో, ఇంగ్లీష్‌లో చదవవచ్చు. పైన ఉన్న భాష బటన్‌తో మార్చుకోవచ్చు.",
+  en: "Essays from our team on money, investing, property and careers. Each one can be read in Telugu and in English. Use the language switch at the top.",
 };
 
 export const ESSAYS_NEED_SCRIPT = "ఈ జాబితా చూడటానికి జావాస్క్రిప్ట్ అవసరం. This list needs JavaScript.";
@@ -68,7 +68,9 @@ export const ESSAY_PAGE = {
   },
 } as const satisfies Record<string, Localized>;
 
+/** Above an essay that is shown in the other language than the one it was written in. */
 export const TRANSLATION_NOTE = {
-  translated: "Translated from the Telugu original.",
+  fromTelugu: "Translated from the Telugu original.",
+  fromEnglish: "ఇంగ్లీష్ మూలం నుంచి తెలుగులోకి అనువదించినది.",
   pending: "The English translation of this essay is on its way. The Telugu original follows.",
 } as const;

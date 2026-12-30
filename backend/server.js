@@ -5,6 +5,7 @@
  * the site runs at http://localhost:5000. See src/app.ts for how it is served, and .env.example for the settings.
  */
 import { resolve } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { createApp } from "./src/app.ts";
 import { connectDatabase } from "./src/config/database.ts";
 import { loadConfig } from "./src/config/index.ts";
@@ -14,7 +15,19 @@ import { readSiteFiles } from "./src/services/siteFiles.ts";
 /** How long the start waits for the database. After this the website runs, and the database joins when it answers. */
 const DATABASE_WAIT_MS = 5000;
 
-const site = await readSiteFiles(resolve(import.meta.dirname, "../frontend/dist"));
+const built = resolve(import.meta.dirname, "../frontend/dist");
+let site = await readSiteFiles(built);
+if (!site && process.argv.includes("--wait")) {
+  // "npm run dev" starts again when a file changes, and so also in the middle of a build.
+  console.log('Waiting for the website to be built. If "npm run build" is not running, run it now.');
+  while (!site) {
+    await sleep(1000);
+    site = await readSiteFiles(built);
+  }
+  // The last pages may still be on their way to the disk.
+  await sleep(1000);
+  site = await readSiteFiles(built);
+}
 if (!site) {
   console.error('The website has not been built. Run "npm run build" first.');
   process.exit(1);

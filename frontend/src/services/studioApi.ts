@@ -1,5 +1,5 @@
 /** The backend's API (backend/src/routes/api.ts), as the studio uses it. */
-import type { Blog, BlogFields, BlogSummary } from "@/types/blog";
+import type { Blog, BlogFields, BlogSummary, EssayWords } from "@/types/blog";
 import type { StudioSession } from "./studioSession";
 
 export type Answer<T> =
@@ -34,6 +34,8 @@ export interface StudioApi {
   /** Adds an essay, or changes the one with this number. */
   readonly save: (id: number | null, essay: BlogFields) => Promise<Answer<Blog>>;
   readonly remove: (id: number) => Promise<Answer<unknown>>;
+  /** Translates English into Telugu. Nothing is saved. */
+  readonly translate: (english: EssayWords) => Promise<Answer<EssayWords>>;
   readonly upload: (picture: Blob) => Promise<Answer<{ readonly url: string }>>;
 }
 
@@ -52,6 +54,7 @@ export function createStudioApi(token: string, onSignedOut: () => void): StudioA
     save: (id, essay) =>
       id === null ? signedIn("/blogs", json("POST", essay)) : signedIn(`/blogs/${id}`, json("PUT", essay)),
     remove: (id) => signedIn(`/blogs/${id}`, { method: "DELETE" }),
+    translate: (english) => signedIn("/translate", json("POST", english)),
     upload: (picture) => {
       const body = new FormData();
       body.append("image", picture, "picture");

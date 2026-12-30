@@ -137,7 +137,8 @@
     scroll-behavior: smooth;
     scroll-padding-top: 84px;
   }
-  html[data-lang="en"] {
+  /* On <html>, and on an English essay in the studio, whose own page stays the same in both languages. */
+  [data-lang="en"] {
     --font-display: "Newsreader", "Noto Serif Telugu", Georgia, serif;
   }
   html.launch-open {

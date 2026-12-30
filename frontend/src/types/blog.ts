@@ -1,5 +1,7 @@
 /** Essays as the API sends and takes them (backend/src/models/Blog.ts). */
 
+import type { Language } from "./content";
+
 /** A TipTap document: what the studio's editor reads and writes. */
 export interface RichNode {
   readonly type: string;
@@ -14,7 +16,7 @@ export interface RichMark {
   readonly attrs?: Readonly<Record<string, unknown>>;
 }
 
-/** What an author writes. Telugu is the original; the names with _en are its translation, which may be empty. */
+/** What an author writes. The names with _en are in English, which may be empty; the others are in Telugu. */
 export interface BlogFields {
   readonly slug: string;
   readonly title: string;
@@ -29,7 +31,12 @@ export interface BlogFields {
   readonly cover_image_url: string | null;
   /** YYYY-MM-DD */
   readonly published_on: string;
+  /** The language the author wrote in. The other one is its translation. */
+  readonly written_in: Language;
 }
+
+/** The parts of an essay that are translated. */
+export type EssayWords = Pick<BlogFields, "title" | "excerpt" | "content">;
 
 export interface BlogSummary extends Omit<BlogFields, "content" | "content_en"> {
   readonly blog_id: number;

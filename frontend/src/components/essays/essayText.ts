@@ -17,6 +17,12 @@ export interface EssayTextStyles {
   readonly code?: string;
 }
 
+/** The title of an essay, except its size. */
+export const ESSAY_TITLE: Readonly<Record<Language, string>> = {
+  te: "font-telugu leading-[1.38] font-bold tracking-normal",
+  en: "font-display leading-[1.12] font-semibold tracking-[-0.01em]",
+};
+
 /** English is set in the Latin serif, a little larger; Telugu needs more space between lines. */
 const PARAGRAPH: Readonly<Record<Language, string>> = {
   te: "text-[1.15rem] leading-[1.95]",

@@ -6,7 +6,7 @@
   "type": "module",
   "main": "server.js",
   "scripts": {
-    "dev": "node --watch server.js",
+    "dev": "node --watch server.js --wait",
     "start": "node server.js",
     "db:start": "docker compose up --detach --wait",
     "db:stop": "docker compose down",

@@ -11,7 +11,7 @@ import { isEmptyNode } from "@/utils/essayDocument";
 
 const PLACEHOLDER: Readonly<Record<Language, string>> = {
   te: "వ్యాసాన్ని ఇక్కడ రాయండి…",
-  en: "Write or paste the English translation here…",
+  en: "Write the essay here…",
 };
 
 function extensions(language: Language) {
@@ -57,7 +57,7 @@ export function useTextEditor(language: Language, content: RichNode | null, labe
         role: "textbox",
         "aria-multiline": "true",
         "aria-label": label,
-        class: "min-h-[460px] px-[clamp(18px,4vw,44px)] py-8 outline-none",
+        class: "min-h-[max(320px,48dvh)] outline-none",
       },
     },
   });

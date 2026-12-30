@@ -63,7 +63,7 @@ export function EditorToolbar({ editor, uploading, onPicture }: EditorToolbarPro
       <div
         role="toolbar"
         aria-label="Text formatting"
-        className="sticky top-[68px] z-10 flex flex-wrap items-center gap-1 rounded-t-[6px] border border-rule bg-dusk p-1.5"
+        className="sticky top-[80px] z-10 flex flex-wrap items-center gap-0.5 rounded-[10px] border border-ink-rule bg-ivory p-[5px] shadow-[0_10px_24px_-14px_rgba(10,20,51,.4)] upto-430:top-[72px]"
       >
         <select
           aria-label="Text style"
@@ -76,7 +76,7 @@ export function EditorToolbar({ editor, uploading, onPicture }: EditorToolbarPro
                 .setHeading({ level: level as 2 | 3 | 4 })
                 .run();
           }}
-          className="mr-1 h-10 cursor-pointer rounded-[4px] border border-field-line bg-field px-2.5 font-body text-[0.95rem] text-ivory"
+          className="h-9 cursor-pointer rounded-[7px] border-0 bg-parchment px-2 pt-[3px] font-body text-[0.95rem] font-semibold text-ink"
         >
           {TEXT_STYLES.map(({ value, label }) => (
             <option key={value} value={value}>
@@ -84,6 +84,7 @@ export function EditorToolbar({ editor, uploading, onPicture }: EditorToolbarPro
             </option>
           ))}
         </select>
+        <Divider />
         <Tool icon={Bold} label="Bold" active={state.bold} onClick={() => chain().toggleBold().run()} />
         <Tool icon={Italic} label="Italic" active={state.italic} onClick={() => chain().toggleItalic().run()} />
         <Tool
@@ -101,6 +102,7 @@ export function EditorToolbar({ editor, uploading, onPicture }: EditorToolbarPro
         <Tool icon={Quote} label="Quote" active={state.blockquote} onClick={() => chain().toggleBlockquote().run()} />
         <Tool icon={Code} label="Code block" active={state.codeBlock} onClick={() => chain().toggleCodeBlock().run()} />
         <Tool icon={Minus} label="Dividing line" onClick={() => chain().setHorizontalRule().run()} />
+        <Divider />
         <Tool
           icon={Link2}
           label="Link"
@@ -115,15 +117,16 @@ export function EditorToolbar({ editor, uploading, onPicture }: EditorToolbarPro
           disabled={uploading}
           onClick={() => files.current?.click()}
         />
-        <Tool
-          icon={Captions}
-          label="Describe the selected picture"
-          disabled={!state.picture}
-          onClick={() => {
-            setDialog("picture");
-          }}
-        />
-        <span className="ml-auto flex gap-1">
+        {state.picture ? (
+          <Tool
+            icon={Captions}
+            label="Describe the selected picture"
+            onClick={() => {
+              setDialog("picture");
+            }}
+          />
+        ) : null}
+        <span className="ml-auto flex gap-0.5">
           <Tool icon={Undo2} label="Undo" disabled={!state.canUndo} onClick={() => chain().undo().run()} />
           <Tool icon={Redo2} label="Redo" disabled={!state.canRedo} onClick={() => chain().redo().run()} />
         </span>
@@ -143,6 +146,10 @@ export function EditorToolbar({ editor, uploading, onPicture }: EditorToolbarPro
       {dialog === "picture" ? <PictureTextDialog editor={editor} onClose={closeDialog} /> : null}
     </>
   );
+}
+
+function Divider() {
+  return <span aria-hidden="true" className="mx-1.5 h-[22px] w-px bg-ink-rule upto-430:hidden" />;
 }
 
 interface ToolProps {
@@ -167,9 +174,9 @@ function Tool({ icon: Icon, label, active, disabled = false, onClick }: ToolProp
         event.preventDefault();
       }}
       onClick={onClick}
-      className="grid size-10 cursor-pointer place-items-center rounded-[4px] border-0 bg-transparent text-haze transition-[background,color] duration-180 hover:bg-glow hover:text-ivory disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent aria-pressed:bg-gold aria-pressed:text-ink upto-430:size-9"
+      className="grid size-9 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink transition-[background] duration-180 hover:bg-parchment disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent aria-pressed:bg-gold"
     >
-      <Icon aria-hidden="true" className="size-[19px]" />
+      <Icon aria-hidden="true" className="size-[18px]" />
     </button>
   );
 }

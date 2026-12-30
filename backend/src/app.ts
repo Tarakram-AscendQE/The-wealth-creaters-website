@@ -14,11 +14,17 @@ import { createApi } from "./routes/api.ts";
 import { createEssayList } from "./services/essayList.ts";
 import { UPLOADS_PATH } from "./services/imageStore.ts";
 import type { SiteFiles } from "./services/siteFiles.ts";
+import { translateWithGoogle, type Translate } from "./services/translator.ts";
 
 /** Files whose name changes with their content, such as assets/app-DuXHs4c2.js. */
 const FINGERPRINTED = /-[\w-]{8}\.(js|css)$/;
 
-export function createApp(config: Config, database: Database, site: SiteFiles): Express {
+export function createApp(
+  config: Config,
+  database: Database,
+  site: SiteFiles,
+  translate: Translate = translateWithGoogle,
+): Express {
   const list = createEssayList(database, (blogs) => site.renderer.renderBlogList(blogs));
   const pages = createPageController(site, database, list);
 
@@ -32,7 +38,7 @@ export function createApp(config: Config, database: Database, site: SiteFiles): 
     next();
   });
 
-  app.use("/api", createApi(config, database, list.changed));
+  app.use("/api", createApi(config, database, translate, list.changed));
   app.get(`${UPLOADS_PATH}/:name`, sendImage(database));
 
   // Only ever served for unknown addresses, never as a page of its own.

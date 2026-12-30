@@ -1,38 +1,31 @@
-import { EditorContent, useEditorState, type Editor } from "@tiptap/react";
-import { useRef, useState, type SyntheticEvent } from "react";
+import { useEditorState, type JSONContent } from "@tiptap/react";
+import { useRef, useState } from "react";
 import { buttonStyles } from "@/components/common/buttonStyles";
-import { CONTROL } from "@/components/common/controlStyles";
-import { Field } from "@/components/common/Field";
-import { validity } from "@/components/common/fieldState";
 import { EssayArticle } from "@/components/essays/EssayArticle";
 import { EssayCover, EssaySheet } from "@/components/essays/EssaySheet";
-import { SUBJECT_IDS, SUBJECT_NAMES } from "@/constants/subjects";
-import { useEssayForm, useLeaveWarning, type EssayForm } from "@/hooks/useEssayForm";
+import { useEssayForm, useLeaveWarning } from "@/hooks/useEssayForm";
 import { useToast } from "@/hooks/useToast";
 import { essayOfBlog } from "@/services/blogEssays";
 import type { StudioApi } from "@/services/studioApi";
-import type { Blog, BlogFields } from "@/types/blog";
+import type { Blog, BlogFields, EssayWords } from "@/types/blog";
 import type { Language } from "@/types/content";
-import { cn } from "@/utils/cn";
 import { isEmptyNode, plainText } from "@/utils/essayDocument";
 import { readingMinutes, slugify } from "@/utils/essayMarkup";
-import { PICTURE_TYPES, shrinkPicture } from "@/utils/shrinkPicture";
+import { shrinkPicture } from "@/utils/shrinkPicture";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { CoverPicture } from "./CoverPicture";
 import { EditorToolbar } from "./EditorToolbar";
 import { BackButton } from "./EssayEditorPage";
+import { EssaySettings } from "./EssaySettings";
+import { EssayWriting } from "./EssayWriting";
+import { LanguageSwitch } from "./LanguageSwitch";
 import { Notice } from "./Notice";
 import { StudioBar } from "./StudioBar";
+import { TranslationNote, type TranslationState } from "./TranslationNote";
 import { documentOf, useTextEditor } from "./textEditor";
 
-const LANGUAGES = [
-  { code: "te", label: "తెలుగు", note: "original" },
-  { code: "en", label: "English", note: "translation" },
-] as const satisfies readonly { readonly code: Language; readonly label: string; readonly note: string }[];
-
-const TITLE_MAX = 255;
-const SUMMARY_MAX = 500;
-const AUTHOR_MAX = 100;
+/** The column of the page: the settings on the left, the essay on the right. */
+const PAGE = "mx-auto w-[min(924px,100%-40px)]";
 
 type Problems = Partial<Record<"title" | "text" | "slug" | "published_on", string>>;
 
@@ -44,10 +37,19 @@ interface EssayEditorProps {
   readonly onClose: () => void;
 }
 
+/** The language that has to be complete: Telugu, or English for as long as there is no Telugu to go with it. */
+function sourceOf(essay: BlogFields): Language {
+  return essay.title.trim() || !isEmptyNode(essay.content) ? "te" : "en";
+}
+
 function problemsOf(essay: BlogFields): Problems {
+  const [title, content, where] =
+    sourceOf(essay) === "te"
+      ? [essay.title, essay.content, "Telugu"]
+      : [essay.title_en, essay.content_en ?? { type: "doc" }, "English"];
   return {
-    ...(essay.title.trim() ? {} : { title: "Write the Telugu title." }),
-    ...(isEmptyNode(essay.content) ? { text: "Write the essay in Telugu." } : {}),
+    ...(title.trim() ? {} : { title: `Write the title in ${where}.` }),
+    ...(isEmptyNode(content) ? { text: `Write the essay in ${where}.` } : {}),
     ...(slugify(essay.slug || essay.title_en)
       ? {}
       : { slug: "Write a page name in English letters, such as gold-and-chits." }),
@@ -55,7 +57,22 @@ function problemsOf(essay: BlogFields): Problems {
   };
 }
 
-/** Writes or changes an essay in both languages, and publishes it. */
+/** The English words of an essay, which the Telugu is made from, and the Telugu ones. */
+const englishOf = (essay: BlogFields): EssayWords => ({
+  title: essay.title_en,
+  excerpt: essay.excerpt_en,
+  content: essay.content_en ?? { type: "doc", content: [] },
+});
+const teluguOf = ({ title, excerpt, content }: BlogFields): EssayWords => ({ title, excerpt, content });
+const hasWords = ({ title, content }: EssayWords) => title.trim() !== "" || !isEmptyNode(content);
+
+/** Which English text the Telugu goes with, and the Telugu as the translator gave it (null when a person wrote it). */
+interface Translation {
+  readonly from: string;
+  readonly result: string | null;
+}
+
+/** Writes an essay in English, has it translated into Telugu, and publishes both. */
 export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEditorProps) {
   const showToast = useToast();
   const { form, change, rememberAuthor } = useEssayForm(blog);
@@ -66,26 +83,49 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
     return { ...form, content: documentOf(telugu), content_en: isEmptyNode(translation) ? null : translation };
   };
 
-  const [language, setLanguage] = useState<Language>("te");
+  const [language, setLanguage] = useState<Language>(() =>
+    startWithPreview || (blog && !blog.content_en) ? "te" : "en",
+  );
   /** The essay as it was when the preview was opened; null while editing. */
   const [preview, setPreview] = useState(() => (startWithPreview ? current() : null));
   const [saved] = useState(() => JSON.stringify(current()));
   const [checked, setChecked] = useState(false);
-  const [busy, setBusy] = useState<"saving" | "cover" | Language | null>(null);
+  const [busy, setBusy] = useState<"saving" | "translating" | "cover" | Language | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [leaving, setLeaving] = useState(false);
+  const [asking, setAsking] = useState<"leave" | "replace" | "outdated" | null>(null);
+  const [translation, setTranslation] = useState<Translation | null>(() =>
+    blog?.content_en ? { from: JSON.stringify(englishOf(current())), result: null } : null,
+  );
+  const [moreSettings, setMoreSettings] = useState(false);
   const top = useRef<HTMLDivElement>(null);
+  const editors = { te: telugu, en: english };
 
   const hasChanges = () => JSON.stringify(current()) !== saved;
   useLeaveWarning(hasChanges);
 
   // Shows the page again when the first word is typed, which takes the message about missing text away.
   useEditorState({ editor: telugu, selector: ({ editor }) => editor.isEmpty });
-  const problems = checked ? problemsOf(current()) : {};
+  useEditorState({ editor: english, selector: ({ editor }) => editor.isEmpty });
+  const now = current();
+  const problems = checked ? problemsOf(now) : {};
+  const hasEnglish = hasWords(englishOf(now));
+  const hasTelugu = hasWords(teluguOf(now));
+  const outdated = (essay: BlogFields) =>
+    translation !== null && essay.content_en !== null && translation.from !== JSON.stringify(englishOf(essay));
+  const translating = busy === "translating";
+  const translationState: TranslationState | null = !hasEnglish
+    ? null
+    : !hasTelugu
+      ? "missing"
+      : outdated(now)
+        ? "outdated"
+        : translation?.result
+          ? "automatic"
+          : null;
 
   const fail = (message: string) => {
     setProblem(message);
-    top.current?.scrollIntoView({ block: "end" });
+    top.current?.scrollIntoView({ block: "start" });
   };
 
   const upload = async (file: File, place: "cover" | Language, onDone: (address: string) => void) => {
@@ -97,14 +137,67 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
     else fail(`The picture was not added. ${answer.message}`);
   };
 
-  const save = async () => {
+  const addPicture = (place: Language, file: File) =>
+    void upload(file, place, (src) => {
+      editors[place].chain().focus().setImage({ src, alt: "" }).run();
+    });
+
+  /** Puts the Telugu translation of the English text in the place of the Telugu text. */
+  const translate = async (): Promise<boolean> => {
+    const words = englishOf(current());
+    setAsking(null);
+    setProblem(null);
+    setBusy("translating");
+    const answer = await api.translate(words);
+    setBusy(null);
+    setLanguage("te");
+    if (!answer.ok) {
+      // Telugu that is now written by hand goes with the English all the same.
+      if (!hasTelugu) change({ written_in: "en" });
+      fail(`The Telugu was not made. ${answer.message}`);
+      return false;
+    }
+    const { title, excerpt, content } = answer.data;
+    const changes = { title, excerpt, written_in: "en" } as const;
+    change(changes);
+    telugu.commands.setContent(content as JSONContent);
+    const made = { ...changes, content: documentOf(telugu) };
+    setTranslation({ from: JSON.stringify(words), result: JSON.stringify(teluguOf({ ...current(), ...made })) });
+    setPreview((shown) => shown && { ...shown, ...made });
+    return true;
+  };
+
+  const chooseLanguage = (next: Language) => {
+    if (next === "te" && hasEnglish && !hasTelugu) void translate();
+    else setLanguage(next);
+  };
+
+  const translateAgain = () => {
+    const words = teluguOf(current());
+    if (hasWords(words) && translation?.result !== JSON.stringify(words)) setAsking("replace");
+    else void translate();
+  };
+
+  const save = async (accepted = false) => {
     const essay = current();
-    const found = Object.values(problemsOf(essay));
+    const wrong = problemsOf(essay);
+    const found = Object.values(wrong);
     setChecked(true);
     if (found.length > 0) {
       setPreview(null);
-      if (!essay.title.trim() || isEmptyNode(essay.content)) setLanguage("te");
+      if (wrong.title ?? wrong.text) setLanguage(sourceOf(essay));
+      if (wrong.slug ?? wrong.published_on) setMoreSettings(true);
       fail(`Not published yet. ${found.join(" ")}`);
+      return;
+    }
+    setAsking(null);
+    if (sourceOf(essay) === "en") {
+      // Nobody has seen the Telugu yet, so it is shown and not published.
+      if (await translate()) showToast("This is the Telugu text. Read it through, and then press Publish again.");
+      return;
+    }
+    if (!accepted && outdated(essay)) {
+      setAsking("outdated");
       return;
     }
     setBusy("saving");
@@ -120,14 +213,32 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
     onClose();
   };
 
+  const stopAsking = () => {
+    setAsking(null);
+  };
+
   const close = () => {
-    if (hasChanges()) setLeaving(true);
+    if (hasChanges()) setAsking("leave");
     else onClose();
+  };
+
+  const languageSwitch = {
+    language,
+    onChange: chooseLanguage,
+    translates: hasEnglish && !hasTelugu,
+    translating,
   };
 
   return (
     <>
-      <StudioBar lead={<BackButton onClick={close} />}>
+      <StudioBar
+        lead={
+          <>
+            <BackButton onClick={close} />
+            <LanguageSwitch {...languageSwitch} className="flex upto-860:hidden" />
+          </>
+        }
+      >
         <button
           type="button"
           className={buttonStyles("outline", "compact")}
@@ -149,246 +260,133 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
           {busy === "saving" ? "Saving…" : blog ? "Save changes" : "Publish"}
         </button>
       </StudioBar>
-      <main>
-        <div ref={top} className="mx-auto w-[min(1180px,100%-40px)] pt-7 pb-6">
-          <h1 className="font-latin text-[1.7rem]">
-            {preview ? "Preview" : blog ? "Edit the essay" : "Write a new essay"}
-          </h1>
-          {blog?.is_sample && !preview ? (
-            <p className="mt-1 text-mist">This is a sample essay. Saving it here approves it.</p>
-          ) : null}
+      <main className="min-h-[calc(100dvh-69px)] bg-paper pt-px text-ink [color-scheme:light] [--tone-focus:var(--color-ink)] selection:bg-gold selection:text-ink">
+        <div ref={top} className={PAGE}>
+          <h1 className="sr-only">{preview ? "Preview" : blog ? "Edit the essay" : "Write a new essay"}</h1>
           {problem ? (
-            <div className="mt-4">
+            <div className="pt-[25px]">
               <Notice message={problem} />
             </div>
           ) : null}
-          <div role="group" aria-label="Language of the essay" className="mt-5 flex flex-wrap gap-2">
-            {LANGUAGES.map(({ code, label, note }) => (
-              <button
-                key={code}
-                type="button"
-                aria-pressed={language === code}
-                onClick={() => {
-                  setLanguage(code);
-                }}
-                className="min-h-11 cursor-pointer rounded-[4px] border border-rule bg-transparent px-4 font-body text-[0.98rem] leading-none font-semibold text-ivory transition-[background,color] duration-180 hover:bg-glow aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:text-ink"
-              >
-                <span lang={code}>{label}</span> <span className="font-normal">({note})</span>
-              </button>
-            ))}
-          </div>
+          <LanguageSwitch {...languageSwitch} className="mt-5 hidden upto-860:flex" />
         </div>
         {preview ? <EssayPreview essay={preview} language={language} /> : null}
         {/* Kept in the page during the preview, so the editors keep their place and what can be undone. */}
         <div hidden={preview !== null}>
-          <div className="mx-auto grid w-[min(1180px,100%-40px)] grid-cols-[minmax(0,1fr)_320px] items-start gap-x-11 gap-y-9 pb-24 upto-1140:grid-cols-1">
-            <div>
+          <div
+            className={`${PAGE} grid grid-cols-[252px_minmax(0,1fr)] items-start gap-[25px] pt-[25px] pb-24 upto-860:grid-cols-1 upto-860:gap-4 upto-860:pt-4`}
+          >
+            <EssaySettings
+              form={form}
+              change={change}
+              language={language}
+              problems={problems}
+              note={blog?.is_sample ? "This is a sample essay. Saving it here approves it." : null}
+              published={blog !== null}
+              open={moreSettings}
+              onOpenChange={setMoreSettings}
+            />
+            {/* The toolbar stays in view for as long as this column does. */}
+            <div className="min-w-0">
+              <EditorToolbar
+                key={language}
+                editor={editors[language]}
+                uploading={busy === language}
+                onPicture={(file) => {
+                  addPicture(language, file);
+                }}
+              />
+              <div className="mt-[21px] mb-[25px]">
+                <CoverPicture
+                  address={form.cover_image_url}
+                  uploading={busy === "cover"}
+                  onChoose={(file) =>
+                    void upload(file, "cover", (address) => {
+                      change({ cover_image_url: address });
+                    })
+                  }
+                  onRemove={() => {
+                    change({ cover_image_url: null });
+                  }}
+                />
+              </div>
               <div hidden={language !== "te"}>
-                <LanguageFields
+                {translationState ? (
+                  <TranslationNote state={translationState} translating={translating} onTranslate={translateAgain} />
+                ) : null}
+                <EssayWriting
                   language="te"
-                  form={form}
-                  change={change}
+                  title={form.title}
+                  onTitle={(title) => {
+                    change({ title });
+                  }}
                   editor={telugu}
-                  problems={problems}
+                  problems={sourceOf(now) === "te" ? problems : {}}
                   uploading={busy === "te"}
-                  onPicture={(file, onDone) => void upload(file, "te", onDone)}
+                  onPicture={(file) => {
+                    addPicture("te", file);
+                  }}
                 />
               </div>
               <div hidden={language !== "en"}>
-                <LanguageFields
+                <EssayWriting
                   language="en"
-                  form={form}
-                  change={change}
+                  title={form.title_en}
+                  onTitle={(title) => {
+                    change({ title_en: title });
+                  }}
                   editor={english}
-                  problems={{}}
+                  problems={sourceOf(now) === "en" ? problems : {}}
                   uploading={busy === "en"}
-                  onPicture={(file, onDone) => void upload(file, "en", onDone)}
+                  onPicture={(file) => {
+                    addPicture("en", file);
+                  }}
                 />
               </div>
             </div>
-            <aside aria-label="About the essay" className="grid gap-5">
-              <CoverPicture
-                address={form.cover_image_url}
-                uploading={busy === "cover"}
-                onChoose={(file) =>
-                  void upload(file, "cover", (address) => {
-                    change({ cover_image_url: address });
-                  })
-                }
-                onRemove={() => {
-                  change({ cover_image_url: null });
-                }}
-              />
-              <Field id="topic" label="Subject">
-                <select
-                  id="topic"
-                  className={CONTROL}
-                  value={form.topic}
-                  onChange={(event) => {
-                    change({ topic: event.target.value });
-                  }}
-                >
-                  <option value="">No subject</option>
-                  {SUBJECT_IDS.map((id) => (
-                    <option key={id} value={id}>
-                      {SUBJECT_NAMES[id].en}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field id="published_on" label="Date" error={problems.published_on}>
-                <input
-                  id="published_on"
-                  type="date"
-                  className={CONTROL}
-                  value={form.published_on}
-                  onChange={(event) => {
-                    change({ published_on: event.target.value });
-                  }}
-                  {...validity("published_on", problems.published_on)}
-                />
-              </Field>
-              <Field id="author_name" label="Author in Telugu">
-                <input
-                  id="author_name"
-                  lang="te"
-                  className={CONTROL}
-                  maxLength={AUTHOR_MAX}
-                  value={form.author_name}
-                  onChange={(event) => {
-                    change({ author_name: event.target.value });
-                  }}
-                />
-              </Field>
-              <Field id="author_name_en" label="Author in English">
-                <input
-                  id="author_name_en"
-                  className={CONTROL}
-                  maxLength={AUTHOR_MAX}
-                  value={form.author_name_en}
-                  onChange={(event) => {
-                    change({ author_name_en: event.target.value });
-                  }}
-                />
-              </Field>
-              <Field id="slug" label="Page name" hint="(in the web address)" error={problems.slug}>
-                <input
-                  id="slug"
-                  className={CONTROL}
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  placeholder="gold-and-chits"
-                  value={form.slug}
-                  onChange={(event) => {
-                    change({ slug: event.target.value });
-                  }}
-                  {...validity("slug", problems.slug)}
-                />
-                <p className="mt-1.5 text-[0.88rem] leading-[1.5] text-mist">
-                  {blog
-                    ? "Links that people already shared stop working when this changes."
-                    : "Filled in from the English title. Small letters, numbers and hyphens."}
-                </p>
-              </Field>
-            </aside>
           </div>
         </div>
       </main>
-      {leaving ? (
+      <p role="status" className="sr-only">
+        {translating ? "Translating into Telugu…" : ""}
+      </p>
+      {asking === "leave" ? (
         <ConfirmDialog
           title="Leave without saving?"
           confirm="Leave without saving"
           cancel="Keep writing"
           onConfirm={onClose}
-          onCancel={() => {
-            setLeaving(false);
-          }}
+          onCancel={stopAsking}
         >
           <p>What you changed since you opened this essay will be lost.</p>
         </ConfirmDialog>
       ) : null}
+      {asking === "replace" ? (
+        <ConfirmDialog
+          title="Replace the Telugu text?"
+          confirm="Replace it"
+          cancel="Keep it"
+          onConfirm={() => void translate()}
+          onCancel={stopAsking}
+        >
+          <p>A new translation takes the place of the Telugu title, text and summary, with the corrections in them.</p>
+        </ConfirmDialog>
+      ) : null}
+      {asking === "outdated" ? (
+        <ConfirmDialog
+          title="The English has changed"
+          confirm={blog ? "Save anyway" : "Publish anyway"}
+          cancel="Check the Telugu"
+          onConfirm={() => void save(true)}
+          onCancel={() => {
+            stopAsking();
+            setLanguage("te");
+          }}
+        >
+          <p>The Telugu was made from the earlier English, so the two may now say different things.</p>
+        </ConfirmDialog>
+      ) : null}
     </>
-  );
-}
-
-interface LanguageFieldsProps {
-  readonly language: Language;
-  readonly form: EssayForm;
-  readonly change: (changes: Partial<EssayForm>) => void;
-  readonly editor: Editor;
-  readonly problems: Problems;
-  readonly uploading: boolean;
-  readonly onPicture: (file: File, onDone: (address: string) => void) => void;
-}
-
-/** Title, text and summary in one language. */
-function LanguageFields({ language, form, change, editor, problems, uploading, onPicture }: LanguageFieldsProps) {
-  const names = language === "te" ? (["title", "excerpt"] as const) : (["title_en", "excerpt_en"] as const);
-  const [title, excerpt] = names;
-  const where = language === "te" ? "Telugu" : "English";
-  const addPicture = (file: File) => {
-    onPicture(file, (src) => {
-      editor.chain().focus().setImage({ src, alt: "" }).run();
-    });
-  };
-  /** A picture that was pasted or dropped on the text. Without this, the browser would leave the studio to show it. */
-  const takePicture = (event: SyntheticEvent, data: DataTransfer) => {
-    // Text copied from Word brings a picture of itself along.
-    if (data.types.includes("text/plain")) return;
-    const file = [...data.files].find(({ type }) => PICTURE_TYPES.some((known) => known === type));
-    if (!file && data.files.length === 0) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (file && !uploading) addPicture(file);
-  };
-  return (
-    <div className="grid gap-6">
-      <Field id={title} label={`Title in ${where}`} error={problems.title}>
-        <input
-          id={title}
-          lang={language}
-          className={cn(CONTROL, "text-[1.2rem] font-semibold")}
-          maxLength={TITLE_MAX}
-          value={form[title]}
-          onChange={(event) => {
-            change({ [title]: event.target.value });
-          }}
-          {...validity(title, problems.title)}
-        />
-      </Field>
-      <div>
-        <p className="mb-1.5 text-[0.95rem] font-semibold">Essay in {where}</p>
-        <EditorToolbar editor={editor} uploading={uploading} onPicture={addPicture} />
-        <EditorContent
-          editor={editor}
-          onPasteCapture={(event) => {
-            takePicture(event, event.clipboardData);
-          }}
-          onDropCapture={(event) => {
-            takePicture(event, event.dataTransfer);
-          }}
-          className={cn(
-            "rounded-b-[6px] bg-paper text-ink [--tone-focus:var(--color-ink)] focus-within:shadow-[0_0_0_3px_rgba(242,185,59,.45)]",
-            "[&_.ProseMirror-selectednode]:outline-3 [&_.ProseMirror-selectednode]:outline-offset-2 [&_.ProseMirror-selectednode]:outline-bronze",
-            "[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-left [&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-slate [&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
-          )}
-        />
-        {problems.text ? <p className="mt-1.5 text-[0.92rem] text-alarm-soft">{problems.text}</p> : null}
-      </div>
-      <Field id={excerpt} label={`Short summary in ${where}`} hint="(left empty, the first lines are used)">
-        <textarea
-          id={excerpt}
-          lang={language}
-          rows={3}
-          className={cn(CONTROL, "resize-y")}
-          maxLength={SUMMARY_MAX}
-          value={form[excerpt]}
-          onChange={(event) => {
-            change({ [excerpt]: event.target.value });
-          }}
-        />
-      </Field>
-    </div>
   );
 }
 
@@ -397,9 +395,11 @@ function EssayPreview({ essay, language }: { readonly essay: BlogFields; readonl
   const minutes = readingMinutes(plainText(essay.content));
   const shown = essayOfBlog({ ...essay, minutes, is_sample: false });
   return (
-    <EssaySheet>
-      <EssayCover address={shown.cover} />
-      <EssayArticle essay={shown} language={language} />
-    </EssaySheet>
+    <div data-lang={language}>
+      <EssaySheet>
+        <EssayCover address={shown.cover} />
+        <EssayArticle essay={shown} language={language} />
+      </EssaySheet>
+    </div>
   );
 }

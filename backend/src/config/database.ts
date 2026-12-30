@@ -5,6 +5,7 @@ import mysql, {
   type Pool,
   type PoolOptions,
   type QueryResult,
+  type RowDataPacket,
 } from "mysql2/promise";
 import type { DatabaseSettings } from "./index.ts";
 
@@ -64,7 +65,7 @@ const TABLES = [
      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
-  // title, excerpt, content and author_name are the Telugu original; the same names with _en are the translation.
+  // title, excerpt, content and author_name are in Telugu; the same names with _en are in English.
   `CREATE TABLE IF NOT EXISTS blogs (
      blog_id INT AUTO_INCREMENT PRIMARY KEY,
      author_id INT NULL,
@@ -102,9 +103,19 @@ const TABLES = [
    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
 
-/** Makes the tables that are missing. Never changes or removes what is there. */
+/** Columns that were added after the first version, for databases made before them. */
+const LATER_COLUMNS = [{ table: "blogs", column: "written_in", definition: "CHAR(2) NOT NULL DEFAULT 'te'" }] as const;
+
+/** Makes the tables and columns that are missing. Never changes or removes what is there. */
 export async function ensureSchema(db: Pool): Promise<void> {
   for (const statement of TABLES) await db.query(statement);
+  for (const { table, column, definition } of LATER_COLUMNS) {
+    const [found] = await db.query<RowDataPacket[]>(
+      "SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?",
+      [table, column],
+    );
+    if (found.length === 0) await db.query(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
 }
 
 const THIS_COMPUTER = new Set(["localhost", "127.0.0.1", "::1"]);

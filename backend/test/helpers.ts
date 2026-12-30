@@ -8,6 +8,7 @@ import type { Database, Db } from "../src/config/database.ts";
 import { readConfig, type Config } from "../src/config/index.ts";
 import type { BuiltInEssay } from "../src/models/Blog.ts";
 import { readSiteFiles } from "../src/services/siteFiles.ts";
+import type { Translate } from "../src/services/translator.ts";
 
 const LIST = '<script src="/blog/posts.js?v=built"></script>';
 
@@ -44,6 +45,7 @@ export const FILES = {
         topic: "careers",
         cover_image_url: null,
         published_on: "2026-01-01",
+        written_in: "te",
         is_sample: true,
       } satisfies BuiltInEssay,
     ])};
@@ -65,6 +67,9 @@ export function databaseWith(db: Db | null, configured = db !== null): Database 
   return { configured, current: () => db, firstAttempt: Promise.resolve(), close: () => Promise.resolve() };
 }
 
+/** Stands in for Google Translate: marks each text, and leaves the tags in it alone. */
+export const pretendTranslate: Translate = (texts) => Promise.resolve(texts.map((text) => `తె:${text}`));
+
 /** Runs the app on the small website. */
 export async function startServer(database: Database, config: Config = testConfig): Promise<TestServer> {
   const folder = await mkdtemp(join(tmpdir(), "website-"));
@@ -74,7 +79,7 @@ export async function startServer(database: Database, config: Config = testConfi
   }
   const site = await readSiteFiles(folder);
   if (!site) throw new Error("The test website is incomplete.");
-  const server = createApp(config, database, site).listen(0, "127.0.0.1");
+  const server = createApp(config, database, site, pretendTranslate).listen(0, "127.0.0.1");
   await once(server, "listening");
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   return {

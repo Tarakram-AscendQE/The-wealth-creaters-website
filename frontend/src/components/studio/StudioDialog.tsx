@@ -25,7 +25,7 @@ export function StudioDialog({ title, onClose, children }: StudioDialogProps) {
         event.preventDefault();
         onClose();
       }}
-      className="m-auto w-[min(460px,100%-32px)] rounded-[6px] border border-rule bg-dusk p-6 text-ivory shadow-[0_18px_60px_rgba(0,0,0,.55)] backdrop:bg-[rgba(3,8,26,.72)]"
+      className="m-auto w-[min(460px,100%-32px)] rounded-[6px] border border-rule bg-dusk p-6 text-ivory [color-scheme:dark] shadow-[0_18px_60px_rgba(0,0,0,.55)] [--tone-focus:var(--color-sun)] backdrop:bg-[rgba(3,8,26,.72)]"
     >
       <h2 id={heading} className="font-latin text-[1.45rem]">
         {title}

@@ -5,13 +5,9 @@ import { cn } from "@/utils/cn";
 import { formatDate } from "@/utils/date";
 import { hasText } from "@/utils/essayDocument";
 import { EssayBody } from "./EssayBody";
-import { essayTextStyles } from "./essayText";
+import { ESSAY_TITLE, essayTextStyles } from "./essayText";
 
 const LINE_HEIGHT: Readonly<Record<Language, string>> = { te: "leading-[1.95]", en: "leading-[1.7]" };
-const TITLE: Readonly<Record<Language, string>> = {
-  te: "font-telugu leading-[1.38] font-bold tracking-normal",
-  en: "font-display leading-[1.12] font-semibold tracking-[-0.01em]",
-};
 
 interface EssayArticleProps {
   readonly essay: Essay;
@@ -23,10 +19,18 @@ interface EssayArticleProps {
 export function EssayArticle({ essay, language, className }: EssayArticleProps) {
   const { title, author, date, minutes, body } = essay;
   const translated = language === "te" || hasText(body.en);
+  const original = essay.writtenIn ?? "te";
+  const note = !translated
+    ? TRANSLATION_NOTE.pending
+    : language === original || !hasText(body.en)
+      ? null
+      : language === "en"
+        ? TRANSLATION_NOTE.fromTelugu
+        : TRANSLATION_NOTE.fromEnglish;
   const styles = essayTextStyles(language);
   return (
     <article lang={language} className={className}>
-      <h1 className={cn("text-[clamp(1.95rem,4.6vw,3rem)] text-ink", TITLE[language])}>
+      <h1 className={cn("text-[clamp(1.95rem,4.6vw,3rem)] text-ink", ESSAY_TITLE[language])}>
         {title[language] || title.te}
       </h1>
       <p
@@ -40,11 +44,7 @@ export function EssayArticle({ essay, language, className }: EssayArticleProps) 
         <time dateTime={date}>{formatDate(date)[language]}</time>
         {translated ? ` · ${readingTime(minutes)[language]}` : null}
       </p>
-      {language === "en" ? (
-        <p className={cn("mb-[1.6em] text-[0.92rem] text-slate", LINE_HEIGHT.en)}>
-          {translated ? TRANSLATION_NOTE.translated : TRANSLATION_NOTE.pending}
-        </p>
-      ) : null}
+      {note ? <p className={cn("mb-[1.6em] text-[0.92rem] text-slate", LINE_HEIGHT[language])}>{note}</p> : null}
       {translated ? (
         <EssayBody text={body[language]} styles={styles} />
       ) : (

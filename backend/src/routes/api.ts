@@ -1,14 +1,16 @@
-/** The API, at /api: studio sign-in, essays, and uploading their pictures. */
+/** The API, at /api: studio sign-in, essays, their translation, and uploading their pictures. */
 import express, { Router } from "express";
 import type { Config } from "../config/index.ts";
 import type { Database, Db } from "../config/database.ts";
 import { login, logout, me } from "../controllers/authController.ts";
 import { createBlogController } from "../controllers/blogController.ts";
+import { translateToTelugu } from "../controllers/translateController.ts";
 import { receiveImage, uploadImage } from "../controllers/uploadController.ts";
 import { requireAuth } from "../middleware/authMiddleware.ts";
 import { ApiError, apiErrorHandler, UNAVAILABLE } from "../middleware/errorHandler.ts";
+import type { Translate } from "../services/translator.ts";
 
-export function createApi(config: Config, database: Database, onChange: () => void): Router {
+export function createApi(config: Config, database: Database, translate: Translate, onChange: () => void): Router {
   const getDb = (): Db => {
     const db = database.current();
     if (!db) throw new ApiError(503, UNAVAILABLE);
@@ -30,6 +32,7 @@ export function createApi(config: Config, database: Database, onChange: () => vo
   api.put("/blogs/:id", signedIn, essayBody, blogs.update);
   api.delete("/blogs/:id", signedIn, blogs.remove);
 
+  api.post("/translate", signedIn, essayBody, translateToTelugu(translate));
   api.post("/upload", signedIn, receiveImage, uploadImage(getDb, config.storage));
 
   api.use(() => {

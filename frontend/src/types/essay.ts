@@ -25,6 +25,8 @@ export interface EssaySummary {
 export type EssayText = string | RichNode;
 
 export interface Essay extends EssaySummary {
+  /** The language the author wrote in, when it is not Telugu. */
+  readonly writtenIn?: "en";
   /** English may be empty. */
   readonly body: Readonly<Record<Language, EssayText>>;
 }

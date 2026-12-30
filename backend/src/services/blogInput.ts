@@ -79,5 +79,6 @@ export function readBlogFields(body: unknown, current?: BlogFields): BlogFields 
     topic,
     cover_image_url: cover || null,
     published_on: date,
+    written_in: text("written_in", "The language", 2) === "en" ? "en" : "te",
   };
 }

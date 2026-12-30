@@ -39,6 +39,7 @@ const blog: Blog = {
   topic: "personal-finance",
   cover_image_url: null,
   published_on: "2026-12-29",
+  written_in: "te",
   minutes: 1,
   is_sample: false,
 };
@@ -46,6 +47,18 @@ const page = (changes: Partial<Blog>) => renderBlogPage(TEMPLATE, { ...blog, ...
 const pageOf = (...content: RichNode[]) => page({ content: doc(...content) });
 
 describe("an essay from the studio", () => {
+  it("says which of the two languages is a translation", () => {
+    const both = { content_en: doc(block("paragraph", [text("First paragraph")])), has_english: true };
+    const [fromTelugu, fromEnglish] = ["Translated from the Telugu original.", "ఇంగ్లీష్ మూలం నుంచి తెలుగులోకి అనువదించినది."];
+    const teluguFirst = page(both);
+    expect(teluguFirst).toContain(fromTelugu);
+    expect(teluguFirst).not.toContain(fromEnglish);
+    const englishFirst = page({ ...both, written_in: "en" });
+    expect(englishFirst).toContain(fromEnglish);
+    expect(englishFirst).not.toContain(fromTelugu);
+    expect(page({ written_in: "en" })).not.toContain(fromEnglish);
+  });
+
   it("shows every kind of formatting the editor has", () => {
     const html = pageOf(
       block("heading", [text("One")], { level: 2 }),

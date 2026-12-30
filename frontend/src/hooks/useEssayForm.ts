@@ -23,6 +23,7 @@ function startForm(blog: Blog | null): EssayForm {
     topic: blog?.topic ?? "",
     cover_image_url: blog?.cover_image_url ?? null,
     published_on: blog?.published_on ?? todayIso(),
+    written_in: blog?.written_in ?? "te",
   };
 }
 

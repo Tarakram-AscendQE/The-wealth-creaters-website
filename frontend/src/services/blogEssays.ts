@@ -34,8 +34,12 @@ export function summaryOfBlog(blog: SummaryFields): EssaySummary {
   };
 }
 
-export function essayOfBlog(blog: SummaryFields & Pick<Blog, "content" | "content_en">): Essay {
-  return { ...summaryOfBlog(blog), body: { te: blog.content, en: blog.content_en ?? "" } };
+export function essayOfBlog(blog: SummaryFields & Pick<Blog, "content" | "content_en" | "written_in">): Essay {
+  return {
+    ...summaryOfBlog(blog),
+    ...(blog.written_in === "en" ? { writtenIn: "en" } : {}),
+    body: { te: blog.content, en: blog.content_en ?? "" },
+  };
 }
 
 export function blogOfEssay(essay: Essay): BuiltInEssay {
@@ -52,6 +56,7 @@ export function blogOfEssay(essay: Essay): BuiltInEssay {
     topic: essay.subject ?? "",
     cover_image_url: essay.cover ?? null,
     published_on: essay.date,
+    written_in: essay.writtenIn ?? "te",
     is_sample: essay.sample ?? false,
   };
 }

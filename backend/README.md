@@ -25,13 +25,14 @@ Every answer is JSON: `{ success, message, data?, timestamp }`. "Studio" means t
 | `POST /api/blogs`                           | studio         | Publishes an essay                                                                                  |
 | `PUT /api/blogs/<number>`                   | studio         | Changes the fields that are sent                                                                    |
 | `DELETE /api/blogs/<number>`                | studio         | Deletes the essay and the pictures only it uses                                                     |
+| `POST /api/translate`                       | studio         | Translates `{ title, excerpt, content }` from English into Telugu, and saves nothing                |
 | `POST /api/upload`                          | studio         | Keeps the picture in the form field `image`: JPEG, PNG, WebP or GIF, up to 15 MB                    |
 
-The fields of an essay are in `src/models/Blog.ts`. The Telugu original is in `title`, `excerpt`, `content` and `author_name`; the English translation has the same names with `_en`. `content` is a TipTap document.
+The fields of an essay are in `src/models/Blog.ts`. The Telugu is in `title`, `excerpt`, `content` and `author_name`; the English has the same names with `_en`. `written_in` says which of the two the author wrote (`te` or `en`); the other one is its translation. `content` is a TipTap document.
 
 ## Database
 
-MySQL 8, or MariaDB. The server makes the tables that are missing when it starts, and never changes or removes one.
+MySQL 8, or MariaDB. When it starts, the server makes the tables and columns that are missing. It never removes one.
 
 | Table           | What is in it                                                                                    |
 | --------------- | ------------------------------------------------------------------------------------------------ |
@@ -44,17 +45,17 @@ To keep pictures in Cloudflare R2 or AWS S3 instead, set the `STORAGE_` settings
 
 ## Folders
 
-| Path                              | What is in it                                                               |
-| --------------------------------- | --------------------------------------------------------------------------- |
-| `server.js`                       | Starts everything. GoDaddy runs this file.                                  |
-| `.env.example`                    | Every setting, with an explanation. Copy it to `.env` on your own computer. |
-| `compose.yaml`                    | The MySQL database for your own computer                                    |
-| `src/app.ts`                      | Which address is answered by what                                           |
-| `src/config/`                     | Reading the settings, and connecting to the database                        |
-| `src/routes/`, `src/controllers/` | The API's addresses, and what each one does                                 |
-| `src/middleware/`                 | Checking who is signed in, and turning errors into answers                  |
-| `src/services/`                   | Essays, accounts, pictures, checking what was sent, and the website's files |
-| `src/scripts/createAdmin.ts`      | `npm run admin:create`                                                      |
-| `test/`                           | Tests                                                                       |
+| Path                              | What is in it                                                                            |
+| --------------------------------- | ---------------------------------------------------------------------------------------- |
+| `server.js`                       | Starts everything. GoDaddy runs this file.                                               |
+| `.env.example`                    | Every setting, with an explanation. Copy it to `.env` on your own computer.              |
+| `compose.yaml`                    | The MySQL database for your own computer                                                 |
+| `src/app.ts`                      | Which address is answered by what                                                        |
+| `src/config/`                     | Reading the settings, and connecting to the database                                     |
+| `src/routes/`, `src/controllers/` | The API's addresses, and what each one does                                              |
+| `src/middleware/`                 | Checking who is signed in, and turning errors into answers                               |
+| `src/services/`                   | Essays, translation, accounts, pictures, checking what was sent, and the website's files |
+| `src/scripts/createAdmin.ts`      | `npm run admin:create`                                                                   |
+| `test/`                           | Tests                                                                                    |
 
 `test/database.test.ts` runs only when it is given a database that it may empty; the top of that file says how.

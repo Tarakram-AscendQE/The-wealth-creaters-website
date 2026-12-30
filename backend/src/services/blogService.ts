@@ -17,6 +17,7 @@ interface SummaryRow extends RowDataPacket {
   cover_image_url: string | null;
   minutes: number;
   is_sample: number;
+  written_in: string;
   has_english: number;
   published_on: string;
   created_at: Date;
@@ -34,7 +35,7 @@ export interface BlogFilters {
 }
 
 const SUMMARY_COLUMNS = `blog_id, slug, title, title_en, excerpt, excerpt_en, author_name, author_name_en, topic,
-  cover_image_url, minutes, is_sample, content_en IS NOT NULL AS has_english,
+  cover_image_url, minutes, is_sample, written_in, content_en IS NOT NULL AS has_english,
   DATE_FORMAT(published_on, '%Y-%m-%d') AS published_on, created_at, updated_at`;
 const ALL_COLUMNS = `${SUMMARY_COLUMNS}, content, content_en`;
 
@@ -60,6 +61,7 @@ function toSummary(row: SummaryRow): BlogSummary {
     has_english: Boolean(row.has_english),
     minutes: row.minutes,
     is_sample: Boolean(row.is_sample),
+    written_in: row.written_in === "en" ? "en" : "te",
     created_at: row.created_at.toISOString(),
     updated_at: row.updated_at.toISOString(),
   };
@@ -147,6 +149,7 @@ function columnsOf(fields: BlogFields, slug: string): Record<string, string | nu
     cover_image_url: fields.cover_image_url,
     minutes: readingMinutes(documentText(fields.content)),
     published_on: fields.published_on,
+    written_in: fields.written_in,
   };
 }
 

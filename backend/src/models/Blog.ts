@@ -12,7 +12,7 @@ export interface RichNode {
 /** The site's subjects (frontend/src/constants/subjects.ts). */
 export const TOPICS: readonly string[] = ["stock-markets", "personal-finance", "real-estate", "careers"];
 
-/** What an author writes. Telugu is the original; the names with _en are its translation, which may be empty. */
+/** What an author writes. The names with _en are in English, which may be empty; the others are in Telugu. */
 export interface BlogFields {
   /** Page name: the essay lives at /blog/<slug>.html. */
   readonly slug: string;
@@ -28,6 +28,8 @@ export interface BlogFields {
   readonly cover_image_url: string | null;
   /** YYYY-MM-DD */
   readonly published_on: string;
+  /** The language the author wrote in. The other one is its translation. */
+  readonly written_in: "te" | "en";
 }
 
 /** An essay in a list: everything but its text. */

@@ -126,6 +126,7 @@ describe("an essay sent by the studio", () => {
       topic: "",
       cover_image_url: null,
       published_on: todayInIndia(),
+      written_in: "te",
     });
   });
 
