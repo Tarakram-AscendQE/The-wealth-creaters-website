@@ -26,7 +26,6 @@ export function EssayCard({ essay, onEdit, onPreview, onDelete }: EssayCardProps
   const picture = pictureFailed ? null : essay.cover_image_url;
   const { subject } = summaryOfBlog(essay);
   const { title, language } = studioHeading(essay);
-  const address = essayPath(essay.slug);
   return (
     <li className={CARD}>
       {picture ? (
@@ -55,12 +54,11 @@ export function EssayCard({ essay, onEdit, onPreview, onDelete }: EssayCardProps
         </h2>
         <p
           lang={essay.excerpt_en ? "en" : "te"}
-          className="mt-2 line-clamp-2 text-[1rem] leading-[1.55] [overflow-wrap:anywhere] text-slate"
+          className="mt-2 mb-5 line-clamp-2 text-[1rem] leading-[1.55] [overflow-wrap:anywhere] text-slate"
         >
           {essay.excerpt_en || essay.excerpt}
         </p>
-        <p className="mt-auto pt-5 pb-3 text-[0.88rem] leading-[1.45] [overflow-wrap:anywhere] text-slate">{address}</p>
-        <p className="border-t border-ink-rule py-3 text-[0.9rem] leading-[1.5] text-slate">
+        <p className="mt-auto border-t border-ink-rule py-3 text-[0.9rem] leading-[1.5] text-slate">
           {essay.author_name_en || essay.author_name} · {formatDate(essay.published_on).en}
         </p>
       </div>
@@ -74,7 +72,7 @@ export function EssayCard({ essay, onEdit, onPreview, onDelete }: EssayCardProps
           Preview
         </button>
         <a
-          href={address}
+          href={essayPath(essay.slug)}
           target="_blank"
           rel="noopener"
           className={ACTION}
@@ -108,7 +106,7 @@ export function EssayCardSkeleton() {
   return (
     <li aria-hidden="true" className={CARD}>
       <div className="aspect-video bg-parchment" />
-      <div className="px-5 pt-6 pb-[132px]">
+      <div className="px-5 pt-6 pb-[100px]">
         <div className="h-5 w-4/5 rounded-[3px] bg-parchment" />
         <div className="mt-4 h-3.5 w-full rounded-[3px] bg-parchment" />
         <div className="mt-2.5 h-3.5 w-3/5 rounded-[3px] bg-parchment" />
