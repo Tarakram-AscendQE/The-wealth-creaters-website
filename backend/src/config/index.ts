@@ -48,10 +48,21 @@ export type Environment = Readonly<Record<string, string | undefined>>;
 
 const DEFAULT_PORT = 5000;
 
+const THIS_COMPUTER = new Set(["localhost", "127.0.0.1", "::1"]);
+
+/**
+ * MySQL 8 asks for the whole password after each restart, which must not cross a network unprotected. So a database on
+ * another machine is reached encrypted, even when nothing is set. That alone does not prove which server answers;
+ * "verify" does, and needs a certificate that Node.js knows or DB_SSL_CA. A value that is not known counts as "verify".
+ */
+function readEncryption(host: string, ssl: string, ca: string | null): DatabaseSettings["encryption"] {
+  if (["off", "false"].includes(ssl) || (!ssl && THIS_COMPUTER.has(host))) return null;
+  return { verify: ssl !== "" && ssl !== "unverified", ca };
+}
+
 function readDatabase(read: (name: string) => string): DatabaseSettings | null {
   const [host, user, name] = [read("DB_HOST"), read("DB_USER"), read("DB_NAME")];
   if (!host || !user || !name) return null;
-  const ssl = read("DB_SSL").toLowerCase();
   // One line in an environment variable, with \n for each new line, is accepted too.
   const ca = read("DB_SSL_CA").replaceAll("\\n", "\n") || null;
   return {
@@ -60,8 +71,7 @@ function readDatabase(read: (name: string) => string): DatabaseSettings | null {
     name,
     port: Number(read("DB_PORT")) || 3306,
     password: read("DB_PASSWORD"),
-    // A value that is not known counts as the strict one.
-    encryption: ["", "off", "false"].includes(ssl) ? null : { verify: ssl !== "unverified", ca },
+    encryption: readEncryption(host.toLowerCase(), read("DB_SSL").toLowerCase(), ca),
   };
 }
 
