@@ -6,7 +6,7 @@ import { Pagination } from "@/components/common/Pagination";
 import { SearchBox } from "@/components/common/SearchBox";
 import { CARD_GRID } from "@/components/essays/essayCardStyles";
 import { useToast } from "@/hooks/useToast";
-import { summaryOfBlog } from "@/services/blogEssays";
+import { studioHeading, summaryOfBlog } from "@/services/blogEssays";
 import { searchEssays } from "@/services/essays";
 import type { Answer, StudioApi } from "@/services/studioApi";
 import type { BlogSummary } from "@/types/blog";
@@ -205,8 +205,8 @@ export function Dashboard({ name, api, onOpen, onSignOut }: DashboardProps) {
           }}
         >
           <p>
-            <b lang="te" className="text-ivory">
-              {toDelete.title}
+            <b lang={studioHeading(toDelete).language} className="text-ivory">
+              {studioHeading(toDelete).title}
             </b>{" "}
             will be taken off the website, with the pictures uploaded for it. This cannot be undone.
           </p>

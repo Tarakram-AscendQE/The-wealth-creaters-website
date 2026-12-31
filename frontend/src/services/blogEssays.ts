@@ -1,6 +1,7 @@
 /** Between the essays of the API and the essays the pages show. */
 import { isSubjectId } from "@/constants/subjects";
 import type { Blog, BlogSummary, BuiltInEssay } from "@/types/blog";
+import type { Language } from "@/types/content";
 import type { Essay, EssaySummary } from "@/types/essay";
 import { hasText, toDocument } from "@/utils/essayDocument";
 
@@ -32,6 +33,14 @@ export function summaryOfBlog(blog: SummaryFields): EssaySummary {
     ...(blog.is_sample ? { sample: true } : {}),
     ...(blog.cover_image_url ? { cover: blog.cover_image_url } : {}),
   };
+}
+
+/** The studio is in English: an essay goes by its Telugu heading only while it has no English one. */
+export function studioHeading({ title, title_en }: Pick<BlogSummary, "title" | "title_en">): {
+  readonly title: string;
+  readonly language: Language;
+} {
+  return title_en ? { title: title_en, language: "en" } : { title, language: "te" };
 }
 
 export function essayOfBlog(blog: SummaryFields & Pick<Blog, "content" | "content_en" | "written_in">): Essay {

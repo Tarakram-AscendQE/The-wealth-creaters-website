@@ -4,7 +4,7 @@ import { CoverText, HeadingCover, PictureCover } from "@/components/essays/Essay
 import { CARD, CARD_TITLE } from "@/components/essays/essayCardStyles";
 import { essayPath } from "@/constants/routes";
 import { SUBJECT_NAMES } from "@/constants/subjects";
-import { summaryOfBlog } from "@/services/blogEssays";
+import { studioHeading, summaryOfBlog } from "@/services/blogEssays";
 import type { BlogSummary } from "@/types/blog";
 import { cn } from "@/utils/cn";
 import { formatDate } from "@/utils/date";
@@ -25,8 +25,7 @@ export function EssayCard({ essay, onEdit, onPreview, onDelete }: EssayCardProps
   const [pictureFailed, setPictureFailed] = useState(false);
   const picture = pictureFailed ? null : essay.cover_image_url;
   const { subject } = summaryOfBlog(essay);
-  const language = essay.title_en ? "en" : "te";
-  const title = essay.title_en || essay.title;
+  const { title, language } = studioHeading(essay);
   const address = essayPath(essay.slug);
   return (
     <li className={CARD}>
@@ -39,9 +38,9 @@ export function EssayCard({ essay, onEdit, onPreview, onDelete }: EssayCardProps
         />
       ) : (
         <HeadingCover>
-          <p>
-            {/* The heading that readers see first. */}
-            <CoverText text={essay.title} language="te" />
+          {/* The heading below says the same, so it is read out once. */}
+          <p aria-hidden="true">
+            <CoverText text={title} language={language} />
           </p>
         </HeadingCover>
       )}
@@ -54,11 +53,6 @@ export function EssayCard({ essay, onEdit, onPreview, onDelete }: EssayCardProps
         <h2 lang={language} className={cn("mt-1 [overflow-wrap:anywhere]", CARD_TITLE[language])}>
           {title}
         </h2>
-        {picture && essay.title_en ? (
-          <p lang="te" className="mt-1.5 font-telugu text-[0.98rem] leading-[1.6]">
-            {essay.title}
-          </p>
-        ) : null}
         <p
           lang={essay.excerpt_en ? "en" : "te"}
           className="mt-2 line-clamp-2 text-[1rem] leading-[1.55] [overflow-wrap:anywhere] text-slate"

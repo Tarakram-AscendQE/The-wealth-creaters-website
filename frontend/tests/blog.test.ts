@@ -2,7 +2,7 @@ import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { ESSAYS } from "@/content/essays";
 import { builtInEssays, renderBlogList, renderBlogPage, renderSitemap } from "@/entry-server";
-import { essayOfBlog } from "@/services/blogEssays";
+import { essayOfBlog, studioHeading } from "@/services/blogEssays";
 import { relatedEssays, searchEssays } from "@/services/essays";
 import type { Blog, RichNode } from "@/types/blog";
 import { linkAddress, toDocument } from "@/utils/essayDocument";
@@ -121,6 +121,19 @@ describe("an essay from the studio", () => {
   it("says when there is no translation", () => {
     expect(page({})).toContain("The English translation of this essay is on its way.");
     expect(page({ content_en: blog.content })).toContain("Translated from the Telugu original.");
+  });
+});
+
+describe("an essay in the studio's list", () => {
+  it("goes by its English heading, and by the Telugu one until there is a translation", () => {
+    expect(studioHeading({ title: "మేము టిప్స్ ఎందుకు ఇవ్వము", title_en: "Why we give no tips" })).toEqual({
+      title: "Why we give no tips",
+      language: "en",
+    });
+    expect(studioHeading({ title: "మేము టిప్స్ ఎందుకు ఇవ్వము", title_en: "" })).toEqual({
+      title: "మేము టిప్స్ ఎందుకు ఇవ్వము",
+      language: "te",
+    });
   });
 });
 
