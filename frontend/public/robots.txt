@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /blog/compose.html
+Disallow: /studio/
+Disallow: /api/
+Sitemap: https://thewealthcreaters.org/sitemap.xml
