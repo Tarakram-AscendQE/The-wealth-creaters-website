@@ -64,7 +64,9 @@ describe("the website without a database", () => {
       "/blog/an-essay.html",
       "/assets/config.js",
       "/assets/app.js",
-      "/assets/hero-elephant.jpg",
+      //"/assets/hero-elephant.jpg",
+      "/assets/hero-elephant.webp",
+
     ]) {
       expect((await get(path)).headers.get("cache-control"), path).toBe("no-cache");
     }

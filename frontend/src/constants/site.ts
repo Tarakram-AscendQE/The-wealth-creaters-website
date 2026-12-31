@@ -15,6 +15,7 @@ export const CYBER_CRIME_URL = "https://cybercrime.gov.in/";
 
 /** Files in public/ that keep their names, so they can be replaced on the host. */
 export const PUBLIC_FILES = {
-  heroImage: "/assets/hero-elephant.jpg",
+  heroImage: "/assets/hero-elephant.webp",
+  // heroImage: "/assets/hero-elephant.jpg",
   ogImage: "/assets/og-image.jpg",
 } as const;
