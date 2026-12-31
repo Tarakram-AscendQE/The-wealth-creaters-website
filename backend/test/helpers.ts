@@ -26,8 +26,14 @@ export const FILES = {
   "site/assets/pageWriter-DuXHs4c2.js": "export {};",
   "site/assets/hero-elephant.jpg": "picture",
   "site/.hidden": "hidden",
+  // Left behind by an earlier version, and so not in pages.json.
+  "site/old-page/index.html": `<h1>Old page</h1>${LIST}`,
+  "site/blog/old-essay.html": "<h1>Old essay</h1>",
   "outside.txt": "outside the site",
   "server/essay-template.html": `<h1>{title}</h1>${LIST}`,
+  "server/pages.json": JSON.stringify(
+    ["index", "404", "blog/index", "blog/an-essay", "blog/by-hand"].map((page) => `/${page}.html`),
+  ),
   // Node's own module rules apply, as they do to the real build.
   "package.json": '{ "type": "module" }',
   "server/entry-server.js": `
