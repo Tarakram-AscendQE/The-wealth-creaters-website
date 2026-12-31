@@ -6,6 +6,7 @@ import { EssayCover, EssaySheet } from "@/components/essays/EssaySheet";
 import { useEssayForm, useLeaveWarning } from "@/hooks/useEssayForm";
 import { useToast } from "@/hooks/useToast";
 import { essayOfBlog } from "@/services/blogEssays";
+import { isSame, updateOf } from "@/services/essayChanges";
 import {
   fieldsOf,
   isInWrongLanguage,
@@ -20,11 +21,13 @@ import {
 } from "@/services/essayLanguages";
 import { problemsOf } from "@/services/essayProblems";
 import type { StudioApi } from "@/services/studioApi";
-import type { Blog, BlogFields } from "@/types/blog";
+import type { Blog, BlogFields, EssayWords } from "@/types/blog";
 import type { Language } from "@/types/content";
+import { cn } from "@/utils/cn";
 import { isEmptyNode, plainText } from "@/utils/essayDocument";
 import { readingMinutes } from "@/utils/essayMarkup";
 import { shrinkPicture } from "@/utils/shrinkPicture";
+import { ChoiceDialog, type ChoiceAnswer, type EditorChoice } from "./ChoiceDialog";
 import { CoverPicture } from "./CoverPicture";
 import { EditorDialog, type EditorQuestion } from "./EditorDialog";
 import { EditorToolbar } from "./EditorToolbar";
@@ -49,14 +52,24 @@ interface EssayEditorProps {
   readonly onClose: () => void;
 }
 
-/** A translation, and the text it goes with. */
-interface Translation {
-  readonly to: Language;
-  /** The other language, as it was then. */
-  readonly from: string;
-  /** What the translator gave; null when a person wrote it. */
-  readonly result: string | null;
+/** The two languages as they were when they last said the same. What changed since then belongs in both. */
+interface Agreement extends Readonly<Record<Language, EssayWords>> {
+  /** The language that was just made from the other one. What the author changes in it is a correction. */
+  readonly made: {
+    readonly to: Language;
+    /** The whole text, only what changed, or neither because the author put the earlier text back. */
+    readonly how: "automatic" | "updated" | "earlier";
+    /** What the button above the text puts back. */
+    readonly spare: EssayWords | null;
+  } | null;
 }
+
+const agreementOf = (
+  from: Language,
+  words: EssayWords,
+  translation: EssayWords,
+  made: Agreement["made"],
+): Agreement => ({ ...(from === "te" ? { te: words, en: translation } : { te: translation, en: words }), made });
 
 /** Writes an essay in Telugu or English, has it translated into the other language, and publishes both. */
 export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEditorProps) {
@@ -81,15 +94,14 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
   const [making, setMaking] = useState<Language | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [asking, setAsking] = useState<EditorQuestion | null>(null);
-  const [translation, setTranslation] = useState<Translation | null>(() =>
-    blog?.content_en
-      ? {
-          to: otherLanguage(blog.written_in),
-          from: JSON.stringify(wordsOf(current(), blog.written_in)),
-          result: null,
-        }
-      : null,
-  );
+  const [choosing, setChoosing] = useState<EditorChoice | null>(null);
+  /** Null until there are two languages. */
+  const [agreed, setAgreed] = useState<Agreement | null>(() => {
+    const essay = current();
+    return LANGUAGES.every((side) => isWritten(essay, side))
+      ? agreementOf("te", wordsOf(essay, "te"), wordsOf(essay, "en"), null)
+      : null;
+  });
   const [moreSettings, setMoreSettings] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const editors = { te: telugu, en: english };
@@ -102,10 +114,11 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
   useEditorState({ editor: english, selector: ({ editor }) => [editor.isEmpty, languageOfText(editor.getText())] });
   const now = current();
   const problems = checked ? problemsOf(now, language) : {};
-  const outdated = (essay: BlogFields) =>
-    translation !== null &&
-    LANGUAGES.every((written) => isWritten(essay, written)) &&
-    translation.from !== JSON.stringify(wordsOf(essay, otherLanguage(translation.to)));
+  /** The languages with changes that the other one does not have. */
+  const changedSides = (essay: BlogFields): Language[] =>
+    agreed && LANGUAGES.every((side) => isWritten(essay, side))
+      ? LANGUAGES.filter((side) => agreed.made?.to !== side && !isSame(agreed[side], wordsOf(essay, side)))
+      : [];
 
   const misplaced = misplacedSide(now);
   /** What stands above the text of a language. */
@@ -114,8 +127,9 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
     if (!isWritten(now, otherLanguage(side))) return null;
     if (!isWritten(now, side)) return "missing";
     if (isInWrongLanguage(now, side)) return "wrongLanguage";
-    if (translation?.to !== side) return null;
-    return outdated(now) ? "outdated" : translation.result ? "automatic" : null;
+    const changed = changedSides(now);
+    if (changed.length > 0) return changed.includes(side) ? null : "outdated";
+    return agreed?.made?.to === side ? agreed.made.how : null;
   };
 
   const fail = (message: string) => {
@@ -180,13 +194,80 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
     const keepsTitle = !isWritten(essay, to) && title.trim() !== "" && languageOfText(title) !== from;
     const made = keepsTitle ? { ...answer.data, title } : answer.data;
     const next = put(essay, { ...fieldsOf(made, to), written_in: from });
-    setTranslation({ to, from: JSON.stringify(words), result: JSON.stringify(wordsOf(next, to)) });
+    setAgreed(agreementOf(from, words, wordsOf(next, to), { to, how: "automatic", spare: null }));
     return true;
+  };
+
+  /** Puts what changed in one language into the other one, and opens it. The rest of that text stays as it is. */
+  const update = async (essay: BlogFields, from: Language): Promise<"updated" | "failed" | "asked"> => {
+    if (!agreed) return "failed";
+    const to = otherLanguage(from);
+    const [words, earlier] = [wordsOf(essay, from), wordsOf(essay, to)];
+    // Corrections in a translation stay. Of two texts that were both changed, the author chose the other one.
+    const changes = updateOf({ from: agreed[from], to: agreed.made?.to === to ? earlier : agreed[to] }, words);
+    setProblem(null);
+    if (!changes) {
+      setLanguage(to);
+      setChoosing("unmatched");
+      return "asked";
+    }
+    let translated: EssayWords | null = null;
+    if (changes.words) {
+      setMaking(to);
+      const answer = await api.translate(changes.words, to);
+      setMaking(null);
+      if (!answer.ok) {
+        setLanguage(to);
+        fail(`The ${LANGUAGE_NAMES[to]} was not updated. ${answer.message}`);
+        return "failed";
+      }
+      translated = answer.data;
+    }
+    setLanguage(to);
+    const made = changes.apply(translated);
+    if (!made) {
+      fail(`The ${LANGUAGE_NAMES[to]} was not updated. A part of the translation is missing. Try again.`);
+      return "failed";
+    }
+    const next = put(essay, fieldsOf(made, to));
+    setAgreed(agreementOf(from, words, wordsOf(next, to), { to, how: "updated", spare: earlier }));
+    return "updated";
+  };
+
+  /** Changes between the updated text and the one that stood there before. */
+  const swapEarlier = () => {
+    if (!agreed?.made?.spare) return;
+    const { to, how, spare } = agreed.made;
+    const essay = current();
+    put(essay, fieldsOf(spare, to));
+    setAgreed({
+      ...agreed,
+      made: { to, how: how === "updated" ? "earlier" : "updated", spare: wordsOf(essay, to) },
+    });
+  };
+
+  /** Nobody has read what the translator made yet, so it is shown and not published. */
+  const askToRead = (what: string) => {
+    showToast(`${what} Read it through, and then press ${blog ? "Save changes" : "Publish"} again.`);
+    top.current?.scrollIntoView({ block: "start" });
+  };
+
+  const translateBeforeSaving = async (essay: BlogFields, to: Language): Promise<boolean> => {
+    const made = await translate(essay, to);
+    if (made) askToRead(`This is the ${LANGUAGE_NAMES[to]} text.`);
+    return made;
+  };
+
+  const updateBeforeSaving = async (essay: BlogFields, from: Language) => {
+    const to = otherLanguage(from);
+    const result = await update(essay, from);
+    if (result === "updated") askToRead(`The ${LANGUAGE_NAMES[to]} has your changes now.`);
+    else if (result === "failed") setAsking("notUpdated");
   };
 
   /** Moves a text that was written on the wrong side to its own. */
   const move = (essay: BlogFields, from: Language): BlogFields => {
-    setTranslation(null);
+    setAgreed(null);
     return put(essay, { ...moveWords(essay, from), written_in: otherLanguage(from) });
   };
 
@@ -215,7 +296,7 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
     const words = wordsOf(essay, language);
     const isOwnWork =
       isWritten(essay, language) &&
-      translation?.result !== JSON.stringify(words) &&
+      !(agreed?.made?.how === "automatic" && isSame(agreed[language], words)) &&
       plainText(words.content) !== plainText(wordsOf(essay, otherLanguage(language)).content);
     if (isOwnWork) setAsking("replace");
     else void translate(essay, language);
@@ -247,13 +328,7 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
       return;
     }
     if (translates) {
-      // Nobody has read the translation yet, so it is shown and not published.
-      if (await translate(essay, missing)) {
-        const button = blog ? "Save changes" : "Publish";
-        showToast(`This is the ${LANGUAGE_NAMES[missing]} text. Read it through, and then press ${button} again.`);
-      } else if (missing === "en") {
-        setAsking("alone");
-      }
+      if (!(await translateBeforeSaving(essay, missing)) && missing === "en") setAsking("alone");
       return;
     }
     if (!accepted) {
@@ -263,9 +338,13 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
         setAsking("wrongLanguage");
         return;
       }
-      if (translation && outdated(essay)) {
-        setLanguage(translation.to);
-        setAsking("outdated");
+      const [changed, alsoChanged] = changedSides(essay);
+      if (changed && alsoChanged) {
+        setChoosing("bothChanged");
+        return;
+      }
+      if (changed) {
+        await updateBeforeSaving(essay, changed);
         return;
       }
     }
@@ -287,7 +366,20 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
     else onClose();
   };
 
+  const choose = (answer: ChoiceAnswer) => {
+    setChoosing(null);
+    const essay = current();
+    if (answer === "keep") void save(true);
+    else if (answer === "whole") void translateBeforeSaving(essay, language);
+    else void updateBeforeSaving(essay, answer);
+  };
+
   const note = noteOn(language);
+  const onNote = () => {
+    if (note === "outdated") void update(current(), otherLanguage(language));
+    else if (note === "updated" || note === "earlier") swapEarlier();
+    else translateHere();
+  };
   const languageSwitch = {
     language,
     onChange: chooseLanguage,
@@ -327,7 +419,7 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
         </button>
       </StudioBar>
       <StudioPaper>
-        <div ref={top} className={PAGE}>
+        <div ref={top} className={cn(PAGE, "scroll-mt-[80px] upto-860:scroll-mt-[120px]")}>
           <h1 className="sr-only">{preview ? "Preview" : blog ? "Edit the essay" : "Write a new essay"}</h1>
           {problem ? (
             <div className="pt-[25px]">
@@ -377,12 +469,7 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
                 />
               </div>
               {note ? (
-                <TranslationNote
-                  state={note}
-                  side={language}
-                  translating={making !== null}
-                  onTranslate={translateHere}
-                />
+                <TranslationNote state={note} side={language} translating={making !== null} onAction={onNote} />
               ) : null}
               <div hidden={language !== "te"}>
                 <EssayWriting
@@ -421,6 +508,16 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
       <p role="status" className="sr-only">
         {making ? `Translating into ${LANGUAGE_NAMES[making]}…` : ""}
       </p>
+      {choosing ? (
+        <ChoiceDialog
+          choice={choosing}
+          side={language}
+          onChoose={choose}
+          onCancel={() => {
+            setChoosing(null);
+          }}
+        />
+      ) : null}
       {asking ? (
         <EditorDialog
           question={asking}

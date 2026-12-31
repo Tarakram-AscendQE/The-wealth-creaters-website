@@ -40,9 +40,13 @@ export function readingMinutes(text: string): number {
 }
 
 /** The opening paragraph, cut at a word boundary. */
-export function summarize(text: string, max = 170): string {
-  const first = chunks(text).find((chunk) => !/^(##|>)/.test(chunk)) ?? "";
-  const flat = first.replace(/\s+/g, " ");
+export function summarize(text: string): string {
+  return shorten(chunks(text).find((chunk) => !/^(##|>)/.test(chunk)) ?? "");
+}
+
+/** The start of a paragraph as a summary (as in backend/src/services/document.ts). */
+export function shorten(paragraph: string, max = 170): string {
+  const flat = paragraph.replace(/\s+/g, " ").trim();
   if (flat.length <= max) return flat;
   const cut = flat.slice(0, max);
   const lastSpace = cut.lastIndexOf(" ");

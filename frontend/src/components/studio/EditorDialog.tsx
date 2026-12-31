@@ -4,7 +4,7 @@ import type { Language } from "@/types/content";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 /** What the editor asks before it goes on. */
-export type EditorQuestion = "leave" | "replace" | "outdated" | "wrongLanguage" | "alone";
+export type EditorQuestion = "leave" | "replace" | "notUpdated" | "wrongLanguage" | "alone";
 
 interface Question {
   readonly title: string;
@@ -31,12 +31,12 @@ function questionOf(question: EditorQuestion, side: Language, saveAnyway: string
         confirm: "Replace it",
         cancel: "Keep it",
       };
-    case "outdated":
+    case "notUpdated":
       return {
-        title: `The ${there} has changed`,
-        text: `The ${here} was made from the earlier ${there}, so the two may now say different things.`,
+        title: `Save without updating the ${here}?`,
+        text: `Your changes to the ${there} could not be translated. Readers who choose ${here} would not see them.`,
         confirm: saveAnyway,
-        cancel: `Check the ${here}`,
+        cancel: "Not now",
       };
     case "wrongLanguage":
       return {
