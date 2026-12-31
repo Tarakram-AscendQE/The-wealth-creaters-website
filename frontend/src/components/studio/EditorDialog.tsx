@@ -4,7 +4,7 @@ import type { Language } from "@/types/content";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 /** What the editor asks before it goes on. */
-export type EditorQuestion = "leave" | "replace" | "notUpdated" | "wrongLanguage" | "alone";
+export type EditorQuestion = "leave" | "signOut" | "replace" | "notUpdated" | "wrongLanguage" | "alone";
 
 interface Question {
   readonly title: string;
@@ -22,6 +22,13 @@ function questionOf(question: EditorQuestion, side: Language, saveAnyway: string
         title: "Leave without saving?",
         text: "What you changed since you opened this essay will be lost.",
         confirm: "Leave without saving",
+        cancel: "Keep writing",
+      };
+    case "signOut":
+      return {
+        title: "Sign out without saving?",
+        text: "What you changed since you opened this essay will be lost.",
+        confirm: "Sign out without saving",
         cancel: "Keep writing",
       };
     case "replace":

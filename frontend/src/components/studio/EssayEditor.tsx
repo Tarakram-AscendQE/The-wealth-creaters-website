@@ -1,4 +1,5 @@
 import { useEditorState, type JSONContent } from "@tiptap/react";
+import { Check, Eye, LoaderCircle, Pencil, Send } from "lucide-react";
 import { useRef, useState } from "react";
 import { buttonStyles } from "@/components/common/buttonStyles";
 import { EssayArticle } from "@/components/essays/EssayArticle";
@@ -36,7 +37,7 @@ import { EssaySettings } from "./EssaySettings";
 import { EssayWriting } from "./EssayWriting";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { Notice } from "./Notice";
-import { StudioBar } from "./StudioBar";
+import { BAR_ICON, StudioBar } from "./StudioBar";
 import { StudioPaper } from "./StudioPaper";
 import { TranslationNote, type TranslationState } from "./TranslationNote";
 import { documentOf, useTextEditor } from "./textEditor";
@@ -50,6 +51,7 @@ interface EssayEditorProps {
   readonly startWithPreview: boolean;
   readonly api: StudioApi;
   readonly onClose: () => void;
+  readonly onSignOut: () => void;
 }
 
 /** The two languages as they were when they last said the same. What changed since then belongs in both. */
@@ -72,7 +74,7 @@ const agreementOf = (
 ): Agreement => ({ ...(from === "te" ? { te: words, en: translation } : { te: translation, en: words }), made });
 
 /** Writes an essay in Telugu or English, has it translated into the other language, and publishes both. */
-export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEditorProps) {
+export function EssayEditor({ blog, startWithPreview, api, onClose, onSignOut }: EssayEditorProps) {
   const showToast = useToast();
   const { form, change, rememberAuthor } = useEssayForm(blog);
   const telugu = useTextEditor("te", blog?.content ?? null, "Essay in Telugu");
@@ -82,9 +84,8 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
     return { ...form, content: documentOf(telugu), content_en: isEmptyNode(translation) ? null : translation };
   };
 
-  const [language, setLanguage] = useState<Language>(() =>
-    startWithPreview || (blog && !blog.content_en) ? "te" : "en",
-  );
+  /** English first, like the list of essays, unless there is only Telugu. */
+  const [language, setLanguage] = useState<Language>(() => (blog && !blog.content_en ? "te" : "en"));
   /** The essay as it was when the preview was opened; null while editing. */
   const [preview, setPreview] = useState(() => (startWithPreview ? current() : null));
   const [saved] = useState(() => JSON.stringify(current()));
@@ -365,6 +366,10 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
     if (hasChanges()) setAsking("leave");
     else onClose();
   };
+  const signOut = () => {
+    if (hasChanges()) setAsking("signOut");
+    else onSignOut();
+  };
 
   const choose = (answer: ChoiceAnswer) => {
     setChoosing(null);
@@ -374,6 +379,8 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
     else void updateBeforeSaving(essay, answer);
   };
 
+  const PreviewIcon = preview ? Pencil : Eye;
+  const SaveIcon = busy === "saving" ? LoaderCircle : blog ? Check : Send;
   const note = noteOn(language);
   const onNote = () => {
     if (note === "outdated") void update(current(), otherLanguage(language));
@@ -396,25 +403,31 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
             <LanguageSwitch {...languageSwitch} className="flex upto-860:hidden" />
           </>
         }
+        onSignOut={signOut}
       >
         <button
           type="button"
-          className={buttonStyles("outline", "compact")}
+          className={buttonStyles("soft", "bar")}
           onClick={() => {
             setPreview(preview ? null : current());
           }}
         >
+          <PreviewIcon aria-hidden="true" className={cn(BAR_ICON, "upto-1140:hidden")} />
           {preview ? "Edit" : "Preview"}
         </button>
         <button
           type="button"
-          className={buttonStyles("solid", "compact")}
+          className={buttonStyles("solid", "bar")}
           disabled={busy !== null || making !== null}
           aria-busy={busy === "saving"}
           onClick={() => {
             void save();
           }}
         >
+          <SaveIcon
+            aria-hidden="true"
+            className={cn(BAR_ICON, "upto-1140:hidden", busy === "saving" && "animate-spin")}
+          />
           {busy === "saving" ? "Saving…" : blog ? "Save changes" : "Publish"}
         </button>
       </StudioBar>
@@ -525,6 +538,7 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
           saveAnyway={blog ? "Save anyway" : "Publish anyway"}
           onConfirm={() => {
             if (asking === "leave") onClose();
+            else if (asking === "signOut") onSignOut();
             else if (asking === "replace") void translate(current(), language);
             else void save(true);
           }}

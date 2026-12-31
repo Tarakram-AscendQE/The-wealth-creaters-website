@@ -14,14 +14,14 @@ interface PaginationProps {
 const BUTTON =
   "grid h-11 min-w-11 cursor-pointer place-items-center rounded-[4px] border border-ink-rule bg-transparent px-2 font-body text-[0.95rem] leading-none font-semibold text-ink transition-[background,color] duration-180 hover:bg-parchment disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent aria-[current]:border-gold aria-[current]:bg-gold aria-[current]:text-ink";
 
-/** On the paper surface. Nothing when everything fits on one page. */
+/** At the right, on the paper surface. Nothing when everything fits on one page. */
 export function Pagination({ page, pages, onTurn, className }: PaginationProps) {
   if (pages <= 1) return null;
   const turn = (next: number) => () => {
     onTurn(next);
   };
   return (
-    <nav className={cn("flex flex-wrap items-center gap-2", className)}>
+    <nav className={cn("flex flex-wrap items-center justify-end gap-2", className)}>
       <span className="sr-only">
         <Bilingual text={PAGINATION.label} />
       </span>
@@ -47,7 +47,9 @@ export function Pagination({ page, pages, onTurn, className }: PaginationProps) 
             <span className="sr-only">
               <Bilingual text={pageNumber(number)} />
             </span>
-            <span aria-hidden="true">{number}</span>
+            <span aria-hidden="true" className="pt-[5px]">
+              {number}
+            </span>
           </button>
         ),
       )}
