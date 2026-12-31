@@ -42,6 +42,15 @@ describe("the website without a database", () => {
     "/%E0%A4%A",
     "/blog/%E0%A4%A.html",
     "//example.com/x",
+    "/old-page",
+    "/old-page/",
+    "/old-page/index.html",
+    "/old-page//index.html",
+    "//old-page/",
+    "/%6Fld-page/",
+    "/old-page%2Findex.html",
+    "/blog/../old-page/",
+    "/blog/old-essay.html",
   ])("answers %s with the 404 page and a 404 status", async (path) => {
     const response = await get(path);
     expect(response.status).toBe(404);

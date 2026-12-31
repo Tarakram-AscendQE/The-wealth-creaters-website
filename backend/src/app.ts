@@ -4,6 +4,7 @@
  *
  * This file only builds the app; server.js starts it.
  */
+import { posix } from "node:path";
 import compression from "compression";
 import express, { type ErrorRequestHandler, type Express } from "express";
 import type { Config } from "./config/index.ts";
@@ -47,6 +48,12 @@ export function createApp(
   app.get("/blog/:slug.html", pages.essay);
   app.get("/sitemap.xml", pages.sitemap);
   app.get("/{*path}", pages.page);
+  app.use((request, response, next) => {
+    // The address as express.static is about to read it.
+    const outdated = site.outdated.has(posix.normalize(decodeURIComponent(request.path)));
+    if (outdated) void pages.notFound(request, response, next);
+    else next();
+  });
 
   app.use(
     express.static(site.folder, {

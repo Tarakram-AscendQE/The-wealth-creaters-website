@@ -2,12 +2,13 @@
  * Writes the finished static site to dist/site: the bundled files, every page as prerendered HTML,
  * the essay list, the sitemap, and the page template used by the essay composer.
  *
- * It also writes the page that the backend fills in for each essay in its database (dist/server/essay-template.html).
+ * It also writes what the backend needs: the page that it fills in for each essay in its database
+ * (dist/server/essay-template.html), and the names of the site's pages (dist/server/pages.json).
  *
  * Runs after the client and server builds (npm run build does all three).
  */
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { bundledFiles, withFixedNames, withVersion } from "./lib/fileAddresses.ts";
 
@@ -54,5 +55,11 @@ await writeFile(join(root, "dist", "server", "essay-template.html"), finish("/es
 const bundled = bundledFiles(template);
 await writeFile(join(outDir, "assets", "app.js"), `import ${JSON.stringify(bundled.script)};\n`, "utf8");
 await cp(join(clientDir, bundled.style), join(outDir, "assets", "app.css"));
+
+// The host unpacks a new version over the one before, so the folder there can also hold pages that no longer exist.
+const pages = (await readdir(outDir, { recursive: true }))
+  .filter((name) => name.endsWith(".html"))
+  .map((name) => `/${name.split(sep).join("/")}`);
+await writeFile(join(root, "dist", "server", "pages.json"), JSON.stringify(pages), "utf8");
 
 console.log(`Wrote ${files.length} files to dist/site:\n${files.map(([path]) => `  ${path}`).join("\n")}`);
