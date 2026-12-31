@@ -1,7 +1,7 @@
 /** The two forms an essay's text can have: the composer's plain text, and a document made in the studio. */
 import type { RichNode } from "@/types/blog";
 import type { EssayText } from "@/types/essay";
-import { parseEssay } from "./essayMarkup";
+import { parseEssay, shorten } from "./essayMarkup";
 
 const EMPTY: RichNode = { type: "doc", content: [] };
 
@@ -69,5 +69,12 @@ export function safeImage(src: unknown): string | null {
 /** The words of a document, for counting the reading time. */
 export function plainText(node: RichNode): string {
   if (node.type === "text") return node.text ?? "";
+  if (node.type === "hardBreak") return " ";
   return (node.content ?? []).map(plainText).join(node.type === "paragraph" || node.type === "heading" ? "" : " ");
+}
+
+/** The summary that the server makes of an essay's first lines when the author writes none. */
+export function automaticSummary(document: RichNode): string {
+  const opening = (document.content ?? []).find((node) => node.type === "paragraph" && plainText(node).trim());
+  return opening ? shorten(plainText(opening)) : "";
 }

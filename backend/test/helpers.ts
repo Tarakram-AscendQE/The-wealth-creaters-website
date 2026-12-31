@@ -24,7 +24,8 @@ export const FILES = {
   "site/assets/config.js": "window.TWC = {};",
   "site/assets/app.js": "console.log('app');\n".repeat(200),
   "site/assets/pageWriter-DuXHs4c2.js": "export {};",
-  "site/assets/hero-elephant.jpg": "picture",
+  //"site/assets/hero-elephant.jpg": "picture",
+  "site/assets/hero-elephant.webp": "picture",
   "site/.hidden": "hidden",
   // Left behind by an earlier version, and so not in pages.json.
   "site/old-page/index.html": `<h1>Old page</h1>${LIST}`,

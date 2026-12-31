@@ -3,12 +3,17 @@ import { STORAGE_KEYS } from "@/constants/dom";
 import { DEFAULT_AUTHOR } from "@/services/composer";
 import { savedAuthor } from "@/services/savedAuthor";
 import { store } from "@/services/storage";
-import type { Blog, BlogFields } from "@/types/blog";
+import type { Blog, BlogFields, RichNode } from "@/types/blog";
 import { todayIso } from "@/utils/date";
+import { automaticSummary } from "@/utils/essayDocument";
 import { pageNameOf } from "@/utils/essayMarkup";
 
 /** Everything about an essay except its text, which the text editors keep. */
 export type EssayForm = Omit<BlogFields, "content" | "content_en">;
+
+/** Empty for a summary made of the first lines, so that saving makes it again from the lines as they are then. */
+const ownSummary = (summary: string, text: RichNode | null): string =>
+  text && summary === automaticSummary(text) ? "" : summary;
 
 function startForm(blog: Blog | null): EssayForm {
   const author = savedAuthor() ?? DEFAULT_AUTHOR;
@@ -16,8 +21,8 @@ function startForm(blog: Blog | null): EssayForm {
     slug: blog?.slug ?? "",
     title: blog?.title ?? "",
     title_en: blog?.title_en ?? "",
-    excerpt: blog?.excerpt ?? "",
-    excerpt_en: blog?.excerpt_en ?? "",
+    excerpt: blog ? ownSummary(blog.excerpt, blog.content) : "",
+    excerpt_en: blog ? ownSummary(blog.excerpt_en, blog.content_en) : "",
     author_name: blog?.author_name ?? author.te,
     author_name_en: blog?.author_name_en ?? author.en,
     topic: blog?.topic ?? "",
