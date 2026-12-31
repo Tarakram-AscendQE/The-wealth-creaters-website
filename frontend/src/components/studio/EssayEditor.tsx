@@ -82,9 +82,8 @@ export function EssayEditor({ blog, startWithPreview, api, onClose }: EssayEdito
     return { ...form, content: documentOf(telugu), content_en: isEmptyNode(translation) ? null : translation };
   };
 
-  const [language, setLanguage] = useState<Language>(() =>
-    startWithPreview || (blog && !blog.content_en) ? "te" : "en",
-  );
+  /** English first, like the list of essays, unless there is only Telugu. */
+  const [language, setLanguage] = useState<Language>(() => (blog && !blog.content_en ? "te" : "en"));
   /** The essay as it was when the preview was opened; null while editing. */
   const [preview, setPreview] = useState(() => (startWithPreview ? current() : null));
   const [saved] = useState(() => JSON.stringify(current()));
