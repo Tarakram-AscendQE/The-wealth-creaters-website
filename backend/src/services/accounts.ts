@@ -16,7 +16,7 @@ interface AccountRow extends RowDataPacket {
 }
 
 const HASH_ROUNDS = 12;
-export const MIN_PASSWORD_LENGTH = 12;
+export const MIN_PASSWORD_LENGTH = 8;
 
 /** Compared when there is no such account, so that the time an answer takes does not tell which names exist. */
 const NO_ACCOUNT_HASH = bcrypt.hashSync("no such account", HASH_ROUNDS);

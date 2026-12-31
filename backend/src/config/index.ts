@@ -28,13 +28,18 @@ export interface StorageSettings {
   readonly publicUrl: string;
 }
 
+export interface AccountSettings {
+  readonly username: string;
+  readonly password: string;
+}
+
 export interface Config {
   readonly port: number;
   /** Null when the site runs without a database. */
   readonly database: DatabaseSettings | null;
   readonly sessionSecret: string;
-  /** An account to make when the server starts. */
-  readonly firstAdmin: { readonly username: string; readonly password: string } | null;
+  /** Studio accounts to make when the server starts. */
+  readonly accounts: readonly AccountSettings[];
   /** Null when pictures are kept in the database. */
   readonly storage: StorageSettings | null;
 }
@@ -72,6 +77,19 @@ function readStorage(read: (name: string) => string): StorageSettings | null {
   return Object.values(settings).every(Boolean) ? settings : null;
 }
 
+/** STUDIO_ADMIN_USERNAME and STUDIO_ADMIN_PASSWORD, then the same names with _2, _3 and so on. */
+function readAccounts(environment: Environment, read: (name: string) => string): AccountSettings[] {
+  const accounts: AccountSettings[] = [];
+  for (const name of Object.keys(environment).sort()) {
+    const number = /^STUDIO_ADMIN_USERNAME(|_\d+)$/.exec(name)?.[1];
+    if (number === undefined || !read(name)) continue;
+    const password = read(`STUDIO_ADMIN_PASSWORD${number}`);
+    if (password) accounts.push({ username: read(name), password });
+    else console.warn(`${name} is set without STUDIO_ADMIN_PASSWORD${number}, so that account is not made.`);
+  }
+  return accounts;
+}
+
 export function readConfig(environment: Environment): Config {
   const read = (name: string) => environment[name]?.trim() ?? "";
   const database = readDatabase(read);
@@ -79,12 +97,11 @@ export function readConfig(environment: Environment): Config {
   if (database && !secret) {
     console.warn("JWT_SECRET is not set, so everyone is signed out of the studio whenever the server restarts.");
   }
-  const [username, password] = [read("STUDIO_ADMIN_USERNAME"), read("STUDIO_ADMIN_PASSWORD")];
   return {
     port: Number(read("PORT")) || DEFAULT_PORT,
     database,
     sessionSecret: secret || randomBytes(48).toString("hex"),
-    firstAdmin: username && password ? { username, password } : null,
+    accounts: readAccounts(environment, read),
     storage: readStorage(read),
   };
 }
@@ -93,5 +110,13 @@ export function readConfig(environment: Environment): Config {
 export function loadConfig(): Config {
   const file = resolve(import.meta.dirname, "../../.env");
   if (existsSync(file)) process.loadEnvFile(file);
-  return readConfig(process.env);
+  return readConfig({
+    ...process.env,
+    // GoDaddy sets these for the app's own database. Its deploy check looks for them written out like this.
+    DB_HOST: process.env.DB_HOST,
+    DB_PORT: process.env.DB_PORT,
+    DB_NAME: process.env.DB_NAME,
+    DB_USER: process.env.DB_USER,
+    DB_PASSWORD: process.env.DB_PASSWORD,
+  });
 }

@@ -25,6 +25,23 @@ describe("settings", () => {
     });
   });
 
+  it("reads as many studio accounts as there are, each with its own password", () => {
+    expect(readConfig({}).accounts).toEqual([]);
+    const settings = {
+      STUDIO_ADMIN_USERNAME: "first@example.com",
+      STUDIO_ADMIN_PASSWORD: " a#b@c%d1 ",
+      STUDIO_ADMIN_USERNAME_2: "Second",
+      STUDIO_ADMIN_PASSWORD_2: "password-2",
+      STUDIO_ADMIN_USERNAME_3: "no password",
+      STUDIO_ADMIN_USERNAME_4: "",
+      STUDIO_ADMIN_PASSWORD_4: "no name",
+    };
+    expect(readConfig(settings).accounts).toEqual([
+      { username: "first@example.com", password: "a#b@c%d1" },
+      { username: "Second", password: "password-2" },
+    ]);
+  });
+
   it("sends the database's password only where nobody can listen in", () => {
     const protectionFor = (host: string, more = {}) => {
       const { database } = readConfig({ DB_HOST: host, DB_USER: "u", DB_NAME: "n", JWT_SECRET: "s", ...more });

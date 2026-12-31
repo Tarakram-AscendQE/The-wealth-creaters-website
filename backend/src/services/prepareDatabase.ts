@@ -1,4 +1,4 @@
-/** Makes the database ready for the website: the tables, the repository's essays, and the first studio account. */
+/** Makes the database ready for the website: the tables, the repository's essays, and the studio accounts. */
 import type { Pool } from "mysql2/promise";
 import type { Config } from "../config/index.ts";
 import { ensureSchema } from "../config/database.ts";
@@ -9,17 +9,17 @@ import { importEssays } from "./blogService.ts";
 export async function prepareDatabase(
   db: Pool,
   builtInEssays: readonly BuiltInEssay[],
-  firstAdmin: Config["firstAdmin"],
+  accounts: Config["accounts"],
 ): Promise<void> {
   await ensureSchema(db);
   const imported = await importEssays(db, builtInEssays);
   if (imported > 0) console.log(`Copied ${imported} essays from the repository into the database.`);
-  if (firstAdmin) {
+  for (const { username, password } of accounts) {
     try {
-      await saveAccount(db, firstAdmin.username, firstAdmin.password);
+      await saveAccount(db, username, password);
     } catch (error) {
       // A password that is too short must not keep the website from using its database.
-      console.error("The first studio account was not made:", error instanceof Error ? error.message : error);
+      console.error(`The studio account "${username}" was not made:`, error instanceof Error ? error.message : error);
     }
   }
 }

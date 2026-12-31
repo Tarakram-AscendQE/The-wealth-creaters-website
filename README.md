@@ -36,18 +36,21 @@ GoDaddy takes the code from this GitHub repository. On every deploy it installs 
 
 Without a database the website works, shows the essays kept in this repository, and nobody can sign in to the studio. To turn it on:
 
-1. In GoDaddy, add a managed MySQL database to the app.
-2. In the app's environment variables, set the names below. If GoDaddy fills in the `DB_` ones itself, only check that they are there.
+1. GoDaddy gives each Node.js app its own MySQL database and sets the `DB_` names below itself. Do not enter them; only check, if the dashboard shows them, that they are there.
+2. In the app's environment variables, add the other names below.
 
    | Name                                                      | Value                                                                                                                                                          |
    | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | The database's details. Use a database that no other website uses.                                                                                             |
+   | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | The database's details, set by GoDaddy. On another host, use a database that no other website uses.                                                            |
    | `DB_SSL`                                                  | Only if the log asks for it (see below).                                                                                                                       |
    | `JWT_SECRET`                                              | A long random text that nobody knows. To make one: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. Changing it signs everyone out. |
-   | `STUDIO_ADMIN_USERNAME`, `STUDIO_ADMIN_PASSWORD`          | The first studio account. The password needs at least 12 characters.                                                                                           |
+   | `STUDIO_ADMIN_USERNAME`, `STUDIO_ADMIN_PASSWORD`          | The first studio account. The password needs at least 8 characters.                                                                                            |
+   | `STUDIO_ADMIN_USERNAME_2`, `STUDIO_ADMIN_PASSWORD_2`      | The second studio account, if there is one.                                                                                                                    |
 
 3. Deploy again. The server makes its tables and copies the repository's essays into the database. The log then says "The essays database is ready." If it says that the database asks for an encrypted connection, set `DB_SSL` to `verify` and deploy again. If the log then complains about the certificate, ask GoDaddy for the database's CA certificate and put it in `DB_SSL_CA`. Only if they have none, and the database can be reached from GoDaddy's own network alone, use `unverified` instead of `verify`.
 4. Sign in at `/studio/`.
+
+GoDaddy's preview and the published website use the same database, so an essay written in the preview's studio is on the real website too.
 
 Never write these values in this repository: it is public. Ask GoDaddy how the database is backed up, because the essays written in the studio are only there.
 
@@ -131,7 +134,7 @@ In the list of essays, **Edit** changes an essay and **Delete** removes it, with
 
 **The translation** comes from Google Translate, through the package `google-translate-api-x`. It is free and needs no account, but it is not an official Google service: Google can limit or block it, and the text of the essay is sent to Google. When it does not answer, the studio says so; the other language can be written by hand, or the essay published in Telugu only. Essays that are already published are not affected, because both languages are saved. To use a paid service with a contract instead, replace `translateWithGoogle` in `backend/src/services/translator.ts`.
 
-**More studio accounts.** With a terminal that reaches the database, run `npm run admin:create -- <username>`; it asks for a password. The same command gives an existing account a new password. On GoDaddy, change `STUDIO_ADMIN_USERNAME` and `STUDIO_ADMIN_PASSWORD` and restart the app: the earlier account stays.
+**More studio accounts.** With a terminal that reaches the database, run `npm run admin:create -- <username>`; it asks for a password. The same command gives an existing account a new password. On GoDaddy, add the next pair, `STUDIO_ADMIN_USERNAME_3` and `STUDIO_ADMIN_PASSWORD_3`, and deploy again. To change a password there, change its setting. Removing a pair does not remove the account.
 
 **The subject filter and search.** The Essays page has a button for each subject that has at least one essay: stock markets, personal finance, real estate, careers. Each choice has its own address, for example `/blog/?subject=real-estate`. The search looks in titles, summaries, authors and subjects, in both languages. The list shows six essays at a time.
 

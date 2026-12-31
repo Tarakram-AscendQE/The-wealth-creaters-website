@@ -35,7 +35,7 @@ if (!site) {
 
 const config = loadConfig();
 const database = connectDatabase(config.database, (pool) =>
-  prepareDatabase(pool, site.renderer.builtInEssays(), config.firstAdmin),
+  prepareDatabase(pool, site.renderer.builtInEssays(), config.accounts),
 );
 if (!database.configured) {
   console.log("No database is set up, so the studio is off and the website shows the repository's essays.");

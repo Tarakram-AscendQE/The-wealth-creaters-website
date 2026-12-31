@@ -17,6 +17,7 @@ import { databaseWith, startServer, type TestServer } from "./helpers.ts";
 const { TEST_DB_HOST = "127.0.0.1", TEST_DB_PORT, TEST_DB_USER, TEST_DB_PASSWORD, TEST_DB_NAME } = process.env;
 const TABLES = ["blogs", "blog_images", "admin_users", "essay_imports"];
 const PASSWORD = "a password for tests";
+const SHORT_PASSWORD = "x#Y@9 z%";
 
 const settings = {
   host: TEST_DB_HOST,
@@ -81,7 +82,15 @@ describe.skipIf(!TEST_DB_PORT || !TEST_DB_USER || !TEST_DB_NAME)("with a databas
   beforeAll(async () => {
     pool = createPool(settings);
     for (const table of TABLES) await pool.query(`DROP TABLE IF EXISTS ${table}`);
-    await prepareDatabase(pool, [builtIn], { username: "Editor", password: PASSWORD });
+    await prepareDatabase(
+      pool,
+      [builtIn],
+      [
+        { username: "Editor", password: PASSWORD },
+        { username: "Short", password: "short" },
+        { username: "Someone@Example.com", password: SHORT_PASSWORD },
+      ],
+    );
     server = await startServer(databaseWith(pool));
     token = (await api<{ token: string }>("POST", "/auth/login", { username: " EDITOR ", password: PASSWORD }, false))
       .data.token;
@@ -105,6 +114,15 @@ describe.skipIf(!TEST_DB_PORT || !TEST_DB_USER || !TEST_DB_NAME)("with a databas
     await pool.query("UPDATE admin_users SET is_active = 1");
   });
 
+  it("makes every account in the settings that has a good password", async () => {
+    const signIn = (username: string, password: string) =>
+      api<{ username: string; displayName: string }>("POST", "/auth/login", { username, password }, false);
+    const answer = await signIn("Someone@example.com", SHORT_PASSWORD);
+    expect(answer.data).toMatchObject({ username: "someone@example.com", displayName: "Someone" });
+    expect((await signIn("someone@example.com", SHORT_PASSWORD.toLowerCase())).status).toBe(401);
+    expect((await signIn("short", "short")).status).toBe(401);
+  });
+
   it("stops password guessing", async () => {
     const guess = () => api("POST", "/auth/login", { username: "guessed", password: "wrong" }, false);
     for (let attempt = 0; attempt < 8; attempt++) expect((await guess()).status).toBe(401);
@@ -112,7 +130,7 @@ describe.skipIf(!TEST_DB_PORT || !TEST_DB_USER || !TEST_DB_NAME)("with a databas
   });
 
   it("refuses short passwords and keeps only a hash", async () => {
-    await expect(saveAccount(pool, "second", "too short")).rejects.toThrow(/at least 12/);
+    await expect(saveAccount(pool, "second", "7 chars")).rejects.toThrow(/at least 8/);
     const [rows] = await pool.query("SELECT password_hash FROM admin_users");
     expect(JSON.stringify(rows)).toMatch(/\$2[aby]\$12\$/);
   });
@@ -136,7 +154,7 @@ describe.skipIf(!TEST_DB_PORT || !TEST_DB_USER || !TEST_DB_NAME)("with a databas
     expect(essay.data).toMatchObject({ ...builtIn, minutes: 1, has_english: false });
 
     await api("DELETE", `/blogs/${essay.data.blog_id}`);
-    await prepareDatabase(pool, [builtIn, { ...builtIn, slug: "added-later" }], null);
+    await prepareDatabase(pool, [builtIn, { ...builtIn, slug: "added-later" }], []);
     expect(await list()).toEqual(["added-later"]);
     // The website was built with this page, and still has its file.
     expect((await server.get("/blog/an-essay.html")).status).toBe(404);
@@ -209,7 +227,7 @@ describe.skipIf(!TEST_DB_PORT || !TEST_DB_USER || !TEST_DB_NAME)("with a databas
   it("adds the columns that a database from an earlier version does not have, and keeps its essays", async () => {
     const before = await list();
     await pool.query("ALTER TABLE blogs DROP COLUMN written_in");
-    await prepareDatabase(pool, [builtIn], null);
+    await prepareDatabase(pool, [builtIn], []);
     const [columns] = await pool.query("SHOW COLUMNS FROM blogs LIKE 'written_in'");
     expect(columns).toHaveLength(1);
     expect(await list()).toEqual(before);
@@ -309,7 +327,7 @@ describe.skipIf(!TEST_DB_PORT || !TEST_DB_USER || !TEST_DB_NAME)("a database tha
     const relay = await startRelay();
     const database = connectDatabase(
       { ...settings, port: relay.port },
-      (connections) => prepareDatabase(connections, [builtIn], null),
+      (connections) => prepareDatabase(connections, [builtIn], []),
       { read: 400, write: 800, prepare: 3000, retry: 200 },
     );
     await database.firstAttempt;
