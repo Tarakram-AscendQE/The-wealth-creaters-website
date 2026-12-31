@@ -42,14 +42,16 @@ describe("settings", () => {
     ]);
   });
 
-  it("sends the database's password only where nobody can listen in", () => {
+  it("encrypts the connection to a database on another machine", () => {
     const protectionFor = (host: string, more = {}) => {
       const { database } = readConfig({ DB_HOST: host, DB_USER: "u", DB_NAME: "n", JWT_SECRET: "s", ...more });
       return database && protection(database);
     };
     expect(protectionFor("127.0.0.1")).toEqual({ allowPublicKeyRetrieval: true });
-    expect(protectionFor("db.example.com")).toEqual({ allowPublicKeyRetrieval: false });
-    expect(protectionFor("db.example.com", { DB_SSL: "off" })).toEqual({ allowPublicKeyRetrieval: false });
+    expect(protectionFor("LOCALHOST")).toEqual({ allowPublicKeyRetrieval: true });
+    const unproven = { ssl: { rejectUnauthorized: false, verifyIdentity: false } };
+    expect(protectionFor("db.example.com")).toEqual(unproven);
+    expect(protectionFor("db.example.com", { DB_SSL: "off" })).toEqual({ allowPublicKeyRetrieval: true });
     const strict = { rejectUnauthorized: true, verifyIdentity: true };
     expect(protectionFor("db.example.com", { DB_SSL: "verify" })).toEqual({ ssl: strict });
     expect(protectionFor("db.example.com", { DB_SSL: "a typing mistake" })).toEqual({ ssl: strict });

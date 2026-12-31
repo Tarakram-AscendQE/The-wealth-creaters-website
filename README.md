@@ -39,16 +39,22 @@ Without a database the website works, shows the essays kept in this repository, 
 1. GoDaddy gives each Node.js app its own MySQL database and sets the `DB_` names below itself. Do not enter them; only check, if the dashboard shows them, that they are there.
 2. In the app's environment variables, add the other names below.
 
-   | Name                                                      | Value                                                                                                                                                          |
-   | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | The database's details, set by GoDaddy. On another host, use a database that no other website uses.                                                            |
-   | `DB_SSL`                                                  | Only if the log asks for it (see below).                                                                                                                       |
-   | `JWT_SECRET`                                              | A long random text that nobody knows. To make one: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. Changing it signs everyone out. |
-   | `STUDIO_ADMIN_USERNAME`, `STUDIO_ADMIN_PASSWORD`          | The first studio account. The password needs at least 8 characters.                                                                                            |
-   | `STUDIO_ADMIN_USERNAME_2`, `STUDIO_ADMIN_PASSWORD_2`      | The second studio account, if there is one.                                                                                                                    |
+   | Name                                                      | Value                                                                                                                                                                                 |
+   | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | The database's details, set by GoDaddy. On another host, use a database that no other website uses.                                                                                   |
+   | `DB_SSL`                                                  | Not needed on GoDaddy: a database on another machine is reached encrypted anyway. `verify` also checks the database's certificate (with `DB_SSL_CA`), and `off` turns encryption off. |
+   | `JWT_SECRET`                                              | A long random text that nobody knows. To make one: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. Changing it signs everyone out.                        |
+   | `STUDIO_ADMIN_USERNAME`, `STUDIO_ADMIN_PASSWORD`          | The first studio account. The password needs at least 8 characters.                                                                                                                   |
+   | `STUDIO_ADMIN_USERNAME_2`, `STUDIO_ADMIN_PASSWORD_2`      | The second studio account, if there is one.                                                                                                                                           |
 
-3. Deploy again. The server makes its tables and copies the repository's essays into the database. The log then says "The essays database is ready." If it says that the database asks for an encrypted connection, set `DB_SSL` to `verify` and deploy again. If the log then complains about the certificate, ask GoDaddy for the database's CA certificate and put it in `DB_SSL_CA`. Only if they have none, and the database can be reached from GoDaddy's own network alone, use `unverified` instead of `verify`.
+3. Deploy again. The server makes its tables and copies the repository's essays into the database. The log then says "The essays database is ready."
 4. Sign in at `/studio/`.
+
+Accounts can also be added in the database itself instead of the `STUDIO_ADMIN_` names, with GoDaddy's SQL editor, once the tables are there. The table keeps a bcrypt hash, never the password: `node -e "console.log(require('bcryptjs').hashSync('the password', 12))"` in this folder makes one.
+
+```sql
+INSERT INTO admin_users (username, password_hash) VALUES ('name in small letters', 'the hash');
+```
 
 GoDaddy's preview and the published website use the same database, so an essay written in the preview's studio is on the real website too.
 

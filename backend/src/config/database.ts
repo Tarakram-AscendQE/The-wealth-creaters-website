@@ -118,14 +118,10 @@ export async function ensureSchema(db: Pool): Promise<void> {
   }
 }
 
-const THIS_COMPUTER = new Set(["localhost", "127.0.0.1", "::1"]);
-
-/**
- * How the password and the data are protected on their way. MySQL 8 asks for the whole password after each restart, and
- * the driver sends it only when nobody can listen in: encrypted, or to a database on this computer.
- */
-export function protection({ host, encryption }: DatabaseSettings): PoolOptions {
-  if (!encryption) return { allowPublicKeyRetrieval: THIS_COMPUTER.has(host) };
+/** How the password and the data are protected on their way (see readEncryption in ./index.ts). */
+export function protection({ encryption }: DatabaseSettings): PoolOptions {
+  // Without encryption, the driver asks the server for a key to hide the password with, and has to be allowed to.
+  if (!encryption) return { allowPublicKeyRetrieval: true };
   const { verify, ca } = encryption;
   return { ssl: { rejectUnauthorized: verify, verifyIdentity: verify, ...(ca ? { ca } : {}) } };
 }
@@ -247,8 +243,8 @@ export function connectDatabase(
 export function describeError(error: unknown): string {
   if (!(error instanceof Error)) return String(error);
   const { code } = error as { code?: string };
-  if (code === "PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED") {
-    return "The database asks for the password over an encrypted connection. Set DB_SSL, as .env.example explains.";
+  if (code === "HANDSHAKE_NO_SSL_SUPPORT") {
+    return "The database does not offer an encrypted connection. If the host's own network connects the two, set DB_SSL to off.";
   }
   // Node reports a refused connection without a message, only a code.
   return error.message || (code ?? error.name);
