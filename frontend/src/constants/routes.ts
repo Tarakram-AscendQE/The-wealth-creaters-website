@@ -10,7 +10,7 @@ export const ROUTES = {
   pledge: "/our-word/",
   events: "/events/",
   composer: "/blog/compose.html",
-  studio: "/studio/",
+  studio: "/blog-admin/",
   notFound: "/404.html",
 } as const;
 

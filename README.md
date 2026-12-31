@@ -1,6 +1,6 @@
 # The Wealth Creaters website
 
-The website of The Wealth Creaters (thewealthcreaters.org), in Telugu and English. It is built with React, TypeScript, and Tailwind CSS, and every page is written as plain HTML when it is built. A Node.js server in `backend/` serves the result on GoDaddy Node.js Hosting. The team writes and publishes essays in the studio, at `/studio/`; they are kept in a MySQL database.
+The website of The Wealth Creaters (thewealthcreaters.org), in Telugu and English. It is built with React, TypeScript, and Tailwind CSS, and every page is written as plain HTML when it is built. A Node.js server in `backend/` serves the result on GoDaddy Node.js Hosting. The team writes and publishes essays in the studio, at `/blog-admin/`; they are kept in a MySQL database.
 
 - `frontend/` is the website and the studio's screens.
 - `backend/` is the server: the website, the essays database, signing in, and pictures. See [backend/README.md](backend/README.md).
@@ -25,7 +25,7 @@ GoDaddy takes the code from this GitHub repository. On every deploy it installs 
    - `/` (home; before the launch moment it shows the countdown)
    - `/start-here/`, `/subjects/`, `/shows/`, `/our-word/`, `/events/` (the pages in the menu)
    - `/blog/` (essays)
-   - `/studio/` (the studio, once it is turned on)
+   - `/blog-admin/` (the studio, once it is turned on)
    - `/blog/compose.html` (composer)
    - `/#stage` (launch-event mode, section 3)
    - a made-up address such as `/nope` (the "page not found" page)
@@ -48,7 +48,7 @@ Without a database the website works, shows the essays kept in this repository, 
    | `STUDIO_ADMIN_USERNAME_2`, `STUDIO_ADMIN_PASSWORD_2`      | The second studio account, if there is one.                                                                                                                                           |
 
 3. Deploy again. The server makes its tables and copies the repository's essays into the database. The log then says "The essays database is ready."
-4. Sign in at `/studio/`.
+4. Sign in at `/blog-admin/`.
 
 Accounts can also be added in the database itself instead of the `STUDIO_ADMIN_` names, with GoDaddy's SQL editor, once the tables are there. The table keeps a bcrypt hash, never the password: `node -e "console.log(require('bcryptjs').hashSync('the password', 12))"` in this folder makes one.
 
@@ -130,7 +130,7 @@ Each essay can be read in Telugu and in English; the reader switches with the la
 
 **To publish an essay**
 
-1. Open `/studio/` on the site and sign in. The address is not linked from the website.
+1. Open `/blog-admin/` on the site and sign in. The address is not linked from the website.
 2. Press **New essay**. Write or paste the title and the essay, under **English** or **తెలుగు**. A text on the wrong side is moved to its own.
 3. Press the other language. The title, the text and the summary are translated, and headings, lists, links and bold words stay in place. Read the translation through and correct it: automatic translation makes mistakes with names and sayings, and in Telugu it writes చిట్కా where this site says టిప్. If you change the first text afterwards, press **Translate again** above the translation; the studio asks before it replaces your corrections. When one language is missing, **Publish** makes it and shows it first; press **Publish** again when you have read it.
 4. Choose the subject and, if there is one, a cover picture. The date, the author, the page name and the summary are under **More settings**; they fill themselves in, but an essay that is published in Telugu only needs a page name. The cover shows at the top of the essay, in the list of essays, and when the link is shared. Without one, the essay's card on the Essays page and in the studio shows the heading in its place. Pictures are made smaller before they are uploaded.
@@ -207,7 +207,7 @@ npm run db:start                  # a MySQL database on this computer (npm run d
 npm run build                     # the server writes essay pages with the built website
 npm run admin:create -- myname    # the first studio account; asks for a password
 npm run dev:backend               # the server, at http://localhost:5000
-npm run dev                       # in a second terminal: http://localhost:5173/studio/
+npm run dev                       # in a second terminal: http://localhost:5173/blog-admin/
 ```
 
 | Folder                                                                                          | What is in it                                                                                                                                                    |

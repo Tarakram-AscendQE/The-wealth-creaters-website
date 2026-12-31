@@ -43,7 +43,7 @@ const db = createPool(database);
 try {
   await ensureSchema(db);
   await saveAccount(db, username, process.env.ADMIN_PASSWORD ?? (await askHidden(`Password for ${username}: `)));
-  console.log(`The studio account "${username.toLowerCase()}" is ready. Sign in at /studio/.`);
+  console.log(`The studio account "${username.toLowerCase()}" is ready. Sign in at /blog-admin/.`);
 } catch (error) {
   console.error("The account was not made:", describeError(error));
   process.exitCode = 1;
