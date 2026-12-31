@@ -86,11 +86,8 @@ export function Dashboard({ name, api, onOpen, onSignOut }: DashboardProps) {
 
   return (
     <>
-      <StudioBar>
-        <span className="text-[0.95rem] text-mist upto-430:hidden">{name}</span>
-        <button type="button" className={buttonStyles("outline", "compact")} onClick={onSignOut}>
-          Sign out
-        </button>
+      <StudioBar onSignOut={onSignOut}>
+        <span className="pt-1.5 text-[0.95rem] leading-none text-mist upto-430:hidden">{name}</span>
       </StudioBar>
       <StudioPaper>
         <Container className="pt-10 pb-24">

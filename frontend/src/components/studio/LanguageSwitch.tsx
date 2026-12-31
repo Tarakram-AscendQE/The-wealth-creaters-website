@@ -18,13 +18,13 @@ interface LanguageSwitchProps {
   readonly className?: string;
 }
 
-/** Which language of the essay is being written or previewed. Takes the colour of the text around it. */
+/** Which language of the essay is being written or previewed. In the bar, and on the paper where that is narrow. */
 export function LanguageSwitch({ language, onChange, makes, making, className }: LanguageSwitchProps) {
   return (
     <div
       role="group"
       aria-label="Language of the essay"
-      className={cn("w-fit gap-1 rounded-[7px] border border-current/35 p-[3px]", className)}
+      className={cn("w-fit gap-[3px] rounded-[4px] border-[1.5px] border-current/35 p-[2.5px]", className)}
     >
       {LANGUAGES.map(({ code, label }) => {
         const busy = making === code;
@@ -42,9 +42,9 @@ export function LanguageSwitch({ language, onChange, makes, making, className }:
             onClick={() => {
               onChange(code);
             }}
-            className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-[4px] border-0 bg-transparent px-3.5 font-body text-[0.95rem] leading-none font-semibold text-inherit transition-[background,color] duration-180 hover:bg-glow disabled:cursor-default aria-pressed:bg-gold aria-pressed:text-ink"
+            className="inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-[2px] border-0 bg-transparent px-3.5 pt-[5px] font-body text-[0.95rem] leading-none font-semibold text-inherit transition-[background,color] duration-180 not-aria-pressed:hover:bg-glow disabled:cursor-default aria-pressed:bg-ivory aria-pressed:text-ink upto-860:min-h-9 upto-860:aria-pressed:bg-ink upto-860:aria-pressed:text-ivory"
           >
-            {Icon ? <Icon aria-hidden="true" className={cn("-mt-1 size-[17px]", busy && "animate-spin")} /> : null}
+            {Icon ? <Icon aria-hidden="true" className={cn("-mt-[5px] size-[17px]", busy && "animate-spin")} /> : null}
             {busy ? "Translating…" : <span lang={code}>{label}</span>}
           </button>
         );

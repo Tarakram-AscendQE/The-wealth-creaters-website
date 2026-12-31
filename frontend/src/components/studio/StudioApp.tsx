@@ -33,6 +33,12 @@ export default function StudioApp() {
   const showList = () => {
     setView(null);
   };
+  /** Closes the essay as well: the next person to sign in here may be someone else. */
+  const signOut = () => {
+    setView(null);
+    setExpired(false);
+    change(null);
+  };
 
   return (
     <ToastProvider>
@@ -48,7 +54,14 @@ export default function StudioApp() {
       {/* An open essay stays where it is while its author signs in again, so nothing that was typed is lost. */}
       {view ? (
         <div hidden={!session}>
-          <EssayEditorPage key={view.id ?? "new"} id={view.id} preview={view.preview} api={api} onClose={showList} />
+          <EssayEditorPage
+            key={view.id ?? "new"}
+            id={view.id}
+            preview={view.preview}
+            api={api}
+            onClose={showList}
+            onSignOut={signOut}
+          />
         </div>
       ) : session ? (
         <Dashboard
@@ -57,10 +70,7 @@ export default function StudioApp() {
           onOpen={(id, preview) => {
             setView({ id, preview });
           }}
-          onSignOut={() => {
-            setExpired(false);
-            change(null);
-          }}
+          onSignOut={signOut}
         />
       ) : null}
     </ToastProvider>
