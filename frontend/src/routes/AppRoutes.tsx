@@ -30,6 +30,7 @@ const routes: RouteObject[] = [
   // The composer and the studio are tools for the team, without the site's header and footer.
   { path: ROUTES.composer, element: <ComposerPage /> },
   ...page(ROUTES.studio, <StudioPage />),
+  ...page("/studio/", <StudioPage />),
   {
     element: <SiteLayout />,
     children: [
